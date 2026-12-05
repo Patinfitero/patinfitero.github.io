@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0d0d0d"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23d4a12a'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='900' font-size='24' text-anchor='middle' fill='%23111'%3ECPD%3C/text%3E%3C/svg%3E"></head><body>
+<title>Club Patín Demo · Gestión del club</title>
+<meta name="theme-color" content="#0d0d0d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, the club's own tool used at the rink on a phone
+   IDEA the club's kit: black jacket, gold crest, competition bib numbers
+   PICTURE the working lists themselves, with big gold figures and paid/pending pills
+   COLOUR black band, warm white ground, club gold; green paid, red owed; category bib colours
+   TYPE Roboto 900 + Roboto
+   LAYOUT black sticky header with crest and pill tabs, gold stat strip, then the list; one column on phone */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#0d0d0d);--card:light-dark(#fff,#181818);--ink:light-dark(#121212,#f2efe8);--mute:light-dark(#6b675e,#a39f95);--line:light-dark(#e7e2d6,#2a2a2a);--band:#0d0d0d;--bandink:#f4efe2;--acc:#d4a12a;--gold:light-dark(#8a6206,#e3b23c);--goldbg:light-dark(#fbf1d6,#2b230f);--ok:light-dark(#0f7d52,#3fd39a);--okbg:light-dark(#dff5ea,#12382a);--no:light-dark(#b4232f,#ff7b85);--nobg:light-dark(#fdeaec,#3a1a1e);--basic:#1f9d63;--inter:#2563eb;--nac:#c8203a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--band);z-index:6}
+h1,h2,h3{font-family:Roboto,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--bandink);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;border-bottom:3px solid var(--acc)}
+.top{display:flex;align-items:center;gap:14px;padding-block:12px 10px;max-width:1100px;margin:auto}
+.top h1{font-size:clamp(24px,4vw,30px);font-weight:800;color:#fff}
+.top h1 small{display:block;font:500 13px Roboto,sans-serif;color:#fff;opacity:.8;letter-spacing:0;margin-top:3px}
+.fsb{margin-left:auto;flex:none;width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid #3a3a3a;color:#fff;cursor:pointer}
+.fsb:hover{border-color:var(--acc)}
+.demobadge{flex:none;width:46px;height:46px;display:grid;place-items:center;background:var(--acc);color:#111;font:900 15px Roboto,sans-serif;letter-spacing:.02em}
+#demoreset{margin-left:auto}#demoreset+.fsb{margin-left:0}
+.logo{height:46px;width:auto;flex:none;border-radius:0;background:#fff;padding:3px 6px}
+nav{display:flex;flex-wrap:wrap;gap:6px;max-width:1100px;margin:auto;padding-bottom:12px}
+nav button{flex:none;border:1px solid #3a3a3a;background:#1b1b1b;font:500 14.5px Roboto,sans-serif;color:#fff;padding:7px 13px;border-radius:0;white-space:nowrap;cursor:pointer}
+nav button:hover{border-color:var(--acc)}
+nav button[aria-current=true]{background:#1b1b1b;border-color:var(--acc);color:#fff;box-shadow:inset 0 -3px 0 var(--acc);font-weight:700}
+main{max-width:1100px;margin:auto;padding-block:22px 60px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.bar h2{font-size:clamp(26px,4vw,34px);font-weight:800;flex:1 1 200px}
+.btn{font:600 15px Roboto,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:0;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#111}
+.btn.sm{min-height:36px;padding:6px 11px;font-size:14px;border-radius:0}
+.btn.del{color:var(--no)}
+.btn:hover{filter:brightness(.96)}
+.btn:disabled{opacity:.45;cursor:default}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:0;padding:6px 13px;font:500 14px Roboto,sans-serif;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:16px Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+textarea{min-height:160px}
+.search{flex:1 1 220px;max-width:340px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:0}
+.list{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap}
+.row .nm{font-weight:600;flex:1 1 160px}
+.rbtn{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:330px}
+@media(max-width:600px){.row1:has(.rbtn){flex-wrap:wrap}.rbtn{display:grid;grid-template-columns:repeat(3,1fr);max-width:none;width:100%}}
+.prog{margin:4px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15.5px;line-height:1.45}
+.prog li.sub{list-style:none;margin-left:-20px;font-weight:700;margin-top:4px}
+.progsec{margin:14px 0 2px;font:700 16px Roboto,sans-serif;border-bottom:2px solid var(--acc);padding-bottom:4px}
+.prog li.l2{margin-left:22px;list-style:circle}
+.proghd{margin:0;font:500 15px Roboto,sans-serif;text-decoration:underline;letter-spacing:.02em}
+.row1{flex-wrap:nowrap}.row1 .nm{flex:1 1 0}
+.row1 .nm small{display:block;font-weight:400;font-size:13.5px;color:var(--mute)}
+.row1 .nm small b{font-weight:600}.row1 .nm small b.Basic{color:var(--basic)}.row1 .nm small b.Intermediate{color:var(--inter)}.row1 .nm small b.Nacional{color:var(--nac)}
+.av{flex:none;width:38px;height:38px;border-radius:0;display:grid;place-items:center;font:900 14px Roboto,sans-serif;color:#fff;background:#8b877c}
+.av.Basic{background:var(--basic)}.av.Intermediate{background:var(--inter)}.av.Nacional{background:var(--nac)}
+.cat{display:inline-block;font:600 12.5px Roboto,sans-serif;color:#fff;border-radius:0;padding:3px 8px;white-space:nowrap}
+.cat.Basic{background:var(--basic)}.cat.Intermediate{background:var(--inter)}.cat.Nacional{background:var(--nac)}
+.lv{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+tbody tr:hover td{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.c,th.c{text-align:center}
+.tog{min-width:64px;min-height:38px;border-radius:0;border:0;font:600 14px Roboto,sans-serif;cursor:pointer;background:var(--nobg);color:var(--no)}
+.tog.on{background:var(--okbg);color:var(--ok)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:16px}
+.sum div{padding:14px 16px}
+.sum>div:first-child{background:var(--band);border-color:var(--band);color:var(--bandink)}
+.sum>div:first-child b{color:#fff}
+.sum>div:first-child span{color:#fff;opacity:.8}
+.sum b{display:block;font:900 clamp(26px,4vw,34px)/1.05 Roboto,sans-serif;margin-bottom:4px}
+.sum span{font-size:13.5px;color:var(--mute)}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;padding:14px}
+.ev .d{font:900 26px/1 Roboto,sans-serif;text-align:center;min-width:64px;background:var(--band);color:#fff;border-radius:0;padding:10px 6px}
+.ev .d small{display:block;font:600 12.5px Roboto,sans-serif;color:#fff;text-transform:capitalize;margin-top:4px}
+.ev.past{opacity:.55}
+.kind{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.kind.pr{color:var(--gold)}
+.ev .who{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.tag{font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:0;padding:4px 10px;cursor:pointer;color:var(--ink);font-family:Roboto,sans-serif}
+.tag.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.tag.ko{background:var(--nobg);color:var(--no);border-color:transparent}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.empty h3{color:var(--ink);font-size:22px;margin-bottom:6px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 14px}
+dialog{border:0;border-radius:0;padding:0;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-top:4px solid var(--acc)}
+.ppgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.ppgrid{grid-template-columns:1fr}}
+dialog.wide{width:min(820px,calc(100vw - 24px))}
+.pptabs{display:flex;gap:6px}
+.pptab{width:100%;border-collapse:collapse;font-size:14px}
+.pptab th{background:#111;color:#fff;text-align:left;padding:6px;font-weight:500}
+.pptab td{border-bottom:1px solid var(--line,#ddd);padding:3px}
+.pptab td:first-child{width:24px;text-align:center;font-weight:700}
+.pptab td:nth-child(2){width:72px}
+.pptab input,.pptab select{width:100%;min-width:0;padding:6px;font:inherit}
+@media(max-width:600px){.pptab select{max-width:110px}}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog form{padding:20px;display:grid;gap:12px;max-height:85vh;overflow-y:auto}
+dialog h3{font-size:22px}
+dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.checks{display:grid;gap:2px}
+.checks label{display:flex;align-items:center;gap:10px;font-weight:500;padding:6px 0;font-size:15px}
+.checks input{width:20px;height:20px;accent-color:var(--acc)}
+.checks h4{margin:10px 0 2px;font-size:13px;color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.msg{padding:10px 14px;border-radius:0;background:var(--nobg);color:var(--no);margin-bottom:12px}
+.meses .tog{min-width:36px;min-height:36px;padding:0}
+.meses td,.meses th{padding:6px 3px}
+.meses td:first-child,.meses th:first-child{position:sticky;left:0;background:var(--card);z-index:1;padding-left:10px}
+.meses th.now{color:var(--ink);background:var(--goldbg)}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){nav button{padding:6px 11px;font-size:14px}th,td{padding:6px 4px}table{font-size:14px}.tog{min-width:48px}.logo{height:40px}}
+</style>
+
+<header class="pad">
+  <div class="top"><span class="demobadge" aria-hidden="true">CPD</span><h1>Club Patín Demo<small>Gestión del club · versión de demostración</small></h1><button id="demoreset" class="fsb" type="button" style="width:auto;padding:0 10px;font:500 13px Roboto,sans-serif" title="Volver a los datos de ejemplo">Restablecer</button><button id="fs" class="fsb" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <nav id="tabs"></nav>
+</header>
+<main class="pad" id="main"><p class="note">Cargando datos…</p></main>
+<dialog id="dlg"><form id="dlgf" method="dialog"></form></dialog>
+
+<script>
+{
+const CATS=['Basic','Intermediate','Nacional'];
+const EDADES=['Prebenjamín','Benjamín','Alevín','Infantil','Cadete','Juvenil','Junior','Senior'];
+const TRI=[['T1','1º trim.','sep–dic'],['T2','2º trim.','ene–mar'],['T3','3º trim.','abr–jun']];
+const NMES={T1:3.5,T2:3,T3:3};const tar=a=>+a.tarifa||39;const cuotaT=(a,k)=>tar(a)*NMES[k];
+const MES=[['sep','Sep'],['oct','Oct'],['nov','Nov'],['dic','Dic'],['ene','Ene'],['feb','Feb'],['mar','Mar'],['abr','Abr'],['may','May'],['jun','Jun']];
+const MESL={sep:'Septiembre',oct:'Octubre',nov:'Noviembre',dic:'Diciembre',ene:'Enero',feb:'Febrero',mar:'Marzo',abr:'Abril',may:'Mayo',jun:'Junio'};
+const curMes=(['ene','feb','mar','abr','may','jun','jun','jun','sep','oct','nov','dic'])[new Date().getMonth()];
+const TABS=[['alumnos','Alumnos'],['cuotas','Cuotas'],['pedidos','Pedidos'],['vestuario','Sudaderas'],['prepfisica','Prep. física'],['calendario','Calendario'],['familias','Familias'],['facturacion','Facturación']];
+const S={alumnos:[],pagos:[],campeonatos:[],pruebas:[],prepfisica:[],facturacion:[],gastos:[]};
+let db=null,tab='alumnos',filt='Todos',q='',err='',loaded=false;
+try{const t=localStorage.getItem('demo-tab');if(t&&TABS.some(x=>x[0]==t))tab=t;else if(t=='pruebas'||t=='campeonatos')tab='calendario';else if(t=='material')tab='pedidos'}catch(e){}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const main=$('#main'),dlg=$('#dlg'),dlgf=$('#dlgf');
+const byName=(a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es');
+const alu=id=>S.alumnos.find(a=>a.id==id);
+const eur=n=>(Number(n)||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const ini=n=>String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const EDCOL={'Prebenjamín':'#c2417a','Benjamín':'#b45f06','Alevín':'#2f8f3a','Infantil':'#0f7c8c','Cadete':'#2b59c3','Juvenil':'#6d3fc0','Junior':'#b42318','Senior':'#444'};const edadCol=e=>EDCOL[e]||'#8b877c';
+const avatar=a=>`<span class="av" style="background:${edadCol(a.edad)}" aria-hidden="true">${esc(ini(a.nombre))}</span>`;
+const catTag=c=>CATS.includes(c)?`<span class="cat ${c}">${c}</span>`:'';
+const real=()=>S.alumnos.filter(a=>!a.soloVestuario);
+const filtered=(all)=>(all?S.alumnos:real()).filter(a=>(filt=='Todos'||a.categoria==filt)&&(!q||(a.nombre||'').toLowerCase().includes(q.toLowerCase()))).sort(byName);
+const catChips=()=>`<div class="chips">${['Todos',...CATS].map(c=>`<button class="chip" data-f="${c}" aria-pressed="${filt==c}">${c}${c=='Todos'?'':' · '+real().filter(a=>a.categoria==c).length}</button>`).join('')}</div>`;
+function fail(e){err='No se pudo guardar el cambio. Inténtalo de nuevo.';console.error(e);render()}
+const W=p=>p.catch(fail);
+function parseDate(s){s=(s||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(m){const y=m[3].length==2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return ''}
+const fmtD=iso=>{if(!iso)return{d:'—',m:''};const d=new Date(iso+'T12:00');return{d:d.getDate(),m:d.toLocaleDateString('es-ES',{month:'short',year:'numeric'})}};
+const today=new Date().toISOString().slice(0,10);
+function guessCat(s){s=(s||'').toLowerCase();if(s.startsWith('n'))return'Nacional';if(s.startsWith('i'))return'Intermediate';if(s.startsWith('b'))return'Basic';return''}
+
+{const fb=document.getElementById('fs');const can=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(!can)fb.hidden=true;fb.addEventListener('click',async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{await (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}}catch(e){fb.hidden=true}})}
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${tab==k}">${l}</button>`).join('')}
+
+function render(){
+  renderTabs();
+  if(!db){main.innerHTML=`<div class="card empty"><h3>Sin conexión con los datos</h3><p>Recarga la página para volver a cargar los datos.</p></div>`;return}
+  const m=err?`<div class="msg">${esc(err)}</div>`:'';
+  main.innerHTML=m+({alumnos:vAlumnos,cuotas:vCuotas,pedidos:()=>vPagos('pedido'),vestuario:vVest,prepfisica:vPrep,calendario:vCal,familias:vFam,facturacion:vFact}[tab])();
+  const s=$('#q');if(s&&document.activeElement!==s&&q){s.focus();s.setSelectionRange(q.length,q.length)}
+}
+const searchBox=()=>`<input id="q" class="search" type="search" placeholder="Buscar alumno" value="${esc(q)}">`;
+const noAlumnos=()=>`<div class="card empty"><h3>Todavía no hay alumnos</h3><p>Pega el listado en <b>Alumnos → Importar lista</b> y aparecerán aquí.</p></div>`;
+
+function vAlumnos(){
+  const L=filtered();
+  return `<div class="bar"><h2>Alumnos <span class="lv">(${real().length})</span></h2>${searchBox()}<button class="btn" data-act="import">Importar lista</button><button class="btn pri" data-act="newAlu">+ Añadir</button></div>
+  ${catChips()}
+  ${!S.alumnos.length?`<div class="card empty"><h3>Empieza pegando tu listado</h3><p>Pulsa <b>Importar lista</b> y pega un alumno por línea. Puedes añadir la categoría detrás: <i>Lucía García; Basic</i></p></div>`:
+  `<div class="list">${L.map(a=>`<div class="card row row1">${avatar(a)}<span class="nm">${esc(a.nombre)}<small>${a.soloVestuario?'Solo vestuario':`${a.edad?`<b style="color:${edadCol(a.edad)}">${esc(a.edad)}${a.nacimiento?' ('+esc(a.nacimiento)+')':''}</b>`:'Sin categoría'} · ${esc(a.categoria||'Sin nivel')}${a.federacion?' · Fed. '+esc(a.federacion):''}`}</small></span><span class="rbtn">${a.soloVestuario?'':`<button class="btn sm" data-prog="${esc(a.id)}">Programa</button><button class="btn sm" data-obj="${esc(a.id)}">Objetivos</button><button class="btn sm" data-mat="${esc(a.id)}">Material</button>${a.categoria?`<button class="btn sm" data-plan="${esc(a.id)}">Planned</button>`:''}`}<button class="btn sm" data-edit="${esc(a.id)}">Editar</button></span></div>`).join('')||'<p class="note">Nadie coincide con el filtro.</p>'}</div>`}`;
+}
+
+function vCuotas(){
+  if(!S.alumnos.length)return `<div class="bar"><h2>Cuotas trimestrales</h2></div>`+noAlumnos();
+  const L=filtered(),all=real();
+  return `<div class="bar"><h2>Cuotas trimestrales</h2>${searchBox()}</div>
+  <div class="sum">${TRI.map(([k,l,r])=>{const p=all.filter(a=>a.cuotas?.[k]).length,f=all.filter(a=>!a.cuotas?.[k]).reduce((s,a)=>s+cuotaT(a,k),0);return `<div class="card"><b>${p}/${all.length}</b><span>${l} (${r}) pagado · faltan ${all.length-p} · <span class="money">${eur(f)}</span></span></div>`}).join('')}</div>
+  ${catChips()}
+  <p class="note">Toca una casilla para marcar pagado o pendiente. Cuota mensual de cada uno debajo del nombre (se cambia en Alumnos → Editar).</p>
+  <div class="card scroll"><table><thead><tr><th>Alumno</th>${TRI.map(([k,l,r])=>`<th class="c">${l}<br><span style="font-weight:400">${r}</span></th>`).join('')}</tr></thead><tbody>
+  ${L.map(a=>`<tr><td><b>${esc(a.nombre)}</b><br><span class="lv">${tar(a)} €/mes</span></td>${TRI.map(([k])=>{const on=!!a.cuotas?.[k];return `<td class="c"><button class="tog ${on?'on':''}" data-cuota="${esc(a.id)}" data-t="${k}" aria-pressed="${on}">${on?'✓ Sí':'No'}</button><br><span class="lv money">${eur(cuotaT(a,k))}</span></td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function vPagos(tipo){
+  const T='Pedidos';
+  const P=S.pagos.filter(p=>p).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||byName(alu(a.alumnoId)||{},alu(b.alumnoId)||{}));
+  const pend=P.filter(p=>!p.pagado).reduce((s,p)=>s+(+p.importe||0),0),cob=P.filter(p=>p.pagado).reduce((s,p)=>s+(+p.importe||0),0);
+  if(!S.alumnos.length)return `<div class="bar"><h2>${T}</h2></div>`+noAlumnos();
+  return `<div class="bar"><h2>${T}</h2><button class="btn pri" data-act="newPago" data-tipo="${tipo}">+ Nuevo ${tipo=='material'?'pago de material':'pedido'}</button></div>
+  <div class="sum"><div class="card"><b class="money">${eur(pend)}</b><span>Pendiente de cobrar (${P.filter(p=>!p.pagado).length})</span></div><div class="card"><b class="money">${eur(cob)}</b><span>Cobrado (${P.filter(p=>p.pagado).length})</span></div></div>
+  ${P.length?`<div class="card scroll"><table><thead><tr><th>Nombre</th><th>Material pedido</th><th>A pagar</th><th class="c">Pagado</th><th></th></tr></thead><tbody>
+  ${P.map(p=>`<tr><td><b>${esc(alu(p.alumnoId)?.nombre||'(alumno borrado)')}</b></td><td>${esc(p.concepto)}<br><span class="lv">${esc(p.pedido||p.fecha||'')}</span></td><td class="money">${eur(p.importe)}</td><td class="c"><button class="tog ${p.pagado?'on':''}" data-pago="${esc(p.id)}" aria-pressed="${!!p.pagado}">${p.pagado?'✓ Sí':'No'}</button></td><td><button class="btn sm" data-editpago="${esc(p.id)}">Editar</button></td></tr>`).join('')}
+  </tbody><tfoot><tr><th colspan="2" style="color:var(--ink);font-size:15px">Total</th><th class="money" style="color:var(--ink);font-size:15px">${eur(pend+cob)}</th><th class="c" style="font-weight:500">${P.filter(p=>p.pagado).length}/${P.length}</th><th></th></tr></tfoot></table></div>`:`<div class="card empty"><h3>Sin ${tipo=='material'?'pagos de material':'pedidos'} todavía</h3><p>Añade uno con el botón de arriba: alumno, concepto e importe.</p></div>`}`;
+}
+
+const pfName=x=>alu(x.alumnoId)?.nombre||x.nombre||'';
+function vPrep(){
+  const L=[...S.prepfisica].sort((a,b)=>pfName(a).localeCompare(pfName(b),'es'));
+  return `<div class="bar"><h2>Preparación física <span class="lv">(${L.length})</span></h2><button class="btn pri" data-act="newPF">+ Añadir</button></div>
+  ${L.length?`<div class="sum">${(()=>{const p=L.filter(x=>x.pagos?.[curMes]).length;return `<div class="card"><b>${p}/${L.length}</b><span>${MESL[curMes]} pagado · faltan ${L.length-p}</span></div>`})()}</div>
+  <p class="note">Pago mensual: toca una casilla para marcar pagado (✓) o pendiente (–). Toca un nombre para editarlo o quitarlo.</p>
+  <div class="card scroll"><table class="meses"><thead><tr><th>Nombre</th>${MES.map(([k,l])=>`<th class="c${k==curMes?' now':''}">${l}</th>`).join('')}</tr></thead><tbody>
+  ${L.map(x=>`<tr><td><button class="tag" data-editpf="${esc(x.id)}" style="font-weight:600">${esc(pfName(x))}</button>${x.alumnoId?'':' <span class="lv">(no es del club)</span>'}</td>${MES.map(([k])=>{const on=!!x.pagos?.[k];return `<td class="c"><button class="tog ${on?'on':''}" data-pf="${esc(x.id)}" data-t="${k}" aria-pressed="${on}" aria-label="${MESL[k]}">${on?'✓':'–'}</button></td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div>`:`<div class="card empty"><h3>Nadie en preparación física</h3><p>Añade a los que van con el botón de arriba.</p></div>`}`;
+}
+function dlgPF(x){
+  x=x||{};const L=real().sort(byName);
+  openDlg(`<h3>${x.id?'Editar':'Añadir a'} preparación física</h3>
+  <label>Alumno del club<select name="alumnoId"><option value="">— No es del club —</option>${L.map(a=>`<option value="${esc(a.id)}" ${a.id==x.alumnoId?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select></label>
+  <label>Nombre (si no es del club)<input name="nombre" value="${esc(x.alumnoId?'':x.nombre)}"></label>
+  ${x.id?delBtn('Quitar de preparación física'):''}`,fd=>{
+    const aid=fd.get('alumnoId'),nm=aid?(alu(aid)?.nombre||''):fd.get('nombre').trim();if(!nm)return false;
+    const d={alumnoId:aid||null,nombre:nm};
+    if(x.id)W(db.doc('prepfisica/'+x.id).update(d));else W(db.collection('prepfisica').add({...d,pagos:{}}));
+  });
+  if(x.id)armDel(()=>W(db.doc('prepfisica/'+x.id).delete()));
+}
+
+/* ---------- facturación ---------- */
+const MON=30;const TRIOF={sep:'T1',oct:'T1',nov:'T1',dic:'T1',ene:'T2',feb:'T2',mar:'T2',abr:'T3',may:'T3',jun:'T3'};
+const MNUM={sep:9,oct:10,nov:11,dic:12,ene:1,feb:2,mar:3,abr:4,may:5,jun:6};
+const seasonY=(()=>{const d=new Date();return d.getMonth()>=8?d.getFullYear():d.getFullYear()-1})();
+const mYear=k=>MNUM[k]>=9?seasonY:seasonY+1;
+const mKey=k=>`${mYear(k)}-${String(MNUM[k]).padStart(2,'0')}`;
+function clasesMes(k){const y=mYear(k),m=MNUM[k]-1;let n=0;for(let d=new Date(y,m,1);d.getMonth()==m;d.setDate(d.getDate()+1)){const w=d.getDay();if(w==2||w==4)n++}return n}
+const FACT_H='dba9e9a4d178aae6ae31e1f655d38ad1abc29861450922e754061ad58323e54b';let factOk=false;try{factOk=sessionStorage.getItem('demo-fact')==FACT_H}catch(e){}let factErr='';
+async function factTry(v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pf-fact:'+String(v||'').trim()));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(h==FACT_H){factOk=true;factErr='';try{sessionStorage.setItem('demo-fact',h)}catch(e){}}else factErr='Contraseña incorrecta.';render()}
+function vFactGate(){return `<div class="bar"><h2>Facturación</h2></div><div class="card" style="padding:20px;max-width:360px"><p class="note" style="margin-top:0">Esta pestaña está protegida con contraseña. En la demo es <b>1234</b>.</p><form id="factf" style="display:grid;gap:10px"><input id="factpw" type="password" inputmode="numeric" autocomplete="off" placeholder="Contraseña"><button class="btn pri">Entrar</button></form>${factErr?`<p class="msg" style="margin:10px 0 0">${esc(factErr)}</p>`:''}</div>`}
+function vFact(){
+  if(!factOk)return vFactGate();
+  const all=real();const prev=all.reduce((s,a)=>s+tar(a),0);
+  const nowKey=today.slice(0,7);
+  const rows=MES.map(([k,l])=>{const key=mKey(k);const f=S.facturacion.find(x=>x.id==key)||{};const sin=+f.sinClase||0;const cl=Math.max(0,clasesMes(k)-sin);
+    const cob=all.filter(a=>a.cuotas?.[TRIOF[k]]).reduce((s,a)=>s+tar(a),0)*(k=='sep'?0.5:1);
+    const otros=S.gastos.filter(g=>(g.fecha||'').slice(0,7)==key).reduce((s,g)=>s+(+g.importe||0),0);
+    return {k,l,key,sin,cl,mon:cl*MON,cob,otros,bal:cob-cl*MON-otros,past:key<=nowKey}});
+  const hasta=rows.filter(r=>r.past);
+  const sum=(L,f)=>L.reduce((s,r)=>s+r[f],0);
+  const marg=S.pagos.filter(p=>p&&p.pagado).reduce((s,p)=>s+(+p.importe||0)*0.05/1.05,0);
+  const G=[...S.gastos].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  return `<div class="bar"><h2>Facturación</h2><button class="btn" data-act="factLock">Bloquear</button><button class="btn pri" data-act="newGasto">+ Gasto</button></div>
+  <p class="note">Solo la ves tú. Ingresos: cuotas (${all.length} patinadores, ${eur(prev)} al mes si pagan todos). Gastos: monitora ${MON} € cada martes y jueves, más los gastos que añadas. Si un día no hay clase (festivo), réstalo con el botón −.</p>
+  <div class="sum">
+    <div class="card"><b class="money">${eur(sum(hasta,'cob'))}</b><span>Cuotas cobradas hasta este mes</span></div>
+    <div class="card"><b class="money">${eur(sum(hasta,'mon')+sum(hasta,'otros'))}</b><span>Gastos hasta este mes (monitora ${eur(sum(hasta,'mon'))})</span></div>
+    <div class="card"><b class="money" style="color:${sum(hasta,'bal')>=0?'var(--ok)':'var(--no)'}">${eur(sum(hasta,'bal'))}</b><span>Balance hasta este mes</span></div>
+    <div class="card"><b class="money">${eur(marg)}</b><span>Margen de pedidos cobrados (5%)</span></div>
+  </div>
+  <div class="card scroll"><table><thead><tr><th>Mes</th><th>Cuotas cobradas</th><th>Clases (mar/jue)</th><th>Monitora</th><th>Otros gastos</th><th>Balance</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr style="${r.past?'':'opacity:.6'}"><td><b>${MESL[r.k]}</b> <span class="lv">${mYear(r.k)}</span></td><td class="money">${eur(r.cob)}</td><td style="white-space:nowrap"><button class="btn sm" data-sc="${r.key}" data-dv="1" aria-label="Quitar un día de clase">−</button> <b>${r.cl}</b> <button class="btn sm" data-sc="${r.key}" data-dv="-1" ${r.sin?'':'disabled'} aria-label="Añadir un día de clase">+</button>${r.sin?`<br><span class="lv">${r.sin} sin clase</span>`:''}</td><td class="money">${eur(r.mon)}</td><td class="money">${eur(r.otros)}</td><td class="money" style="font-weight:600;color:${r.bal>=0?'var(--ok)':'var(--no)'}">${eur(r.bal)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><th style="color:var(--ink)">Temporada</th><th class="money" style="color:var(--ink)">${eur(sum(rows,'cob'))}</th><th>${sum(rows,'cl')}</th><th class="money" style="color:var(--ink)">${eur(sum(rows,'mon'))}</th><th class="money" style="color:var(--ink)">${eur(sum(rows,'otros'))}</th><th class="money" style="color:var(--ink)">${eur(sum(rows,'bal'))}</th></tr></tfoot></table></div>
+  <p class="note">Las cuotas cuentan en el mes en que corresponden (un trimestre pagado suma su cuota en cada uno de sus meses; septiembre cuenta medio mes). Los meses futuros salen atenuados.</p>
+  <h3 style="margin:18px 0 8px">Otros gastos</h3>
+  ${G.length?`<div class="list">${G.map(g=>`<div class="card row"><span class="nm">${esc(g.concepto)}<br><span class="lv">${esc(g.fecha)}</span></span><span class="money" style="font-weight:600">${eur(g.importe)}</span><button class="btn sm" data-editgasto="${esc(g.id)}">Editar</button></div>`).join('')}</div>`:'<p class="note">Ninguno todavía: pista, material del club, licencias, inscripciones…</p>'}`;
+}
+function dlgGasto(g){
+  g=g||{};
+  openDlg(`<h3>${g.id?'Editar':'Nuevo'} gasto</h3>
+  <label>Concepto<input name="concepto" required value="${esc(g.concepto)}" placeholder="Alquiler pista, licencias…"></label>
+  <label>Importe (€)<input name="importe" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(g.importe??'')}"></label>
+  <label>Fecha<input name="fecha" type="date" value="${esc(g.fecha||today)}"></label>
+  ${g.id?delBtn('Borrar'):''}`,fd=>{
+    const d={concepto:fd.get('concepto').trim(),importe:parseFloat(fd.get('importe'))||0,fecha:fd.get('fecha')};if(!d.concepto)return false;
+    if(g.id)W(db.doc('gastos/'+g.id).set(d));else W(db.collection('gastos').add(d));
+  });
+  if(g.id)armDel(()=>W(db.doc('gastos/'+g.id).delete()));
+}
+
+/* ---------- programas libre (Reglamento Artístico FNP 2026-2027; tachados omitidos) ---------- */
+const WSP={"Benjamín":{"ws":"Tots","sec":[{"h":"Long program · 2:30 min ± 10 s","i":[[1,"A maximum of twelve (12) jumps of one (1) rotation are allowed including Waltz jump."],[1,"Maximum two (2) jumps combinations of maximum four (4) jumps are allowed."],[1,"At least one single toeloop and one single salchow as solo jump or in combination must be presented."],[1,"The same jump cannot be presented more than three (3) times."],[1,"Two (2) spin elements must be performed. One of them MUST be a combination spin. Combination spins can have a maximum four (4) positions. ONLY upright positions and sit positions are allowed. Biellmann positions are not allowed. The two spins must be different."],[1,"One (1) footwork sequence maximum level 1. To achieve level 1 Tots must have one of each of four (4) steps and turns confirmed: Inside Three Turn, Outside Three turn, Open Mohawk, Traveling (one clockwise and one anticlockwise allowed, only one will be counted toward the level) maximum thirty (30) seconds."]]}]},"Alevín":{"ws":"Minis","sec":[{"h":"Long program · 2:45 min ± 10 s","i":[[1,"A maximum of twelve (12) jumps of one (1) rotation. Within the twelve (12) jumps Axel, double toe-loop and double salchow are allowed."],[1,"Maximum two (2) jumps combinations are allowed."],[1,"The number of jumps within the combination cannot be more than five (5)."],[1,"It is mandatory to perform an Axel that can be presented also in combination."],[1,"Axel and doubles cannot be presented more than twice. If presented twice, one must be in combination."],[1,"The same one rotation jump cannot be presented more than three (3) times."],[1,"In the program, there MUST be at least one toe loop element (single or double)."],[1,"Two (2) spin elements must be performed. One of them MUST be a combination spin and must include a sit spin. Combination spins can have a maximum four (4) positions. Broken ankle, heel and inverted are NOT allowed. The two spins must be different."],[1,"One (1) footwork sequence maximum level 2, maximum thirty (30) seconds."]]}]},"Infantil":{"ws":"Espoir","sec":[{"h":"Short program · 2:00 min ± 5 s","i":[[1,"In all the short programs the same jump can only be presented once except for one (1) jump of the skater’s choice, which can be presented twice. Where a jump is presented twice, at least one must be in combo."],[1,"Axel - Single."],[1,"Jumps combination from two (2) to three (3) jumps including connecting jumps (one rotation jumps). In calculating the value of the combination jumps the connecting jumps will not be counted (double axel and triples are not allowed)."],[1,"Solo jump – single or double (cannot be an Axel)."],[1,"One (1) combination spin with a maximum two (2) positions. The two positions MUST be a sit spin combined with a camel (any foot, edge, direction)"],[1,"One (1) position spin. MUST be a camel spin (it CANNOT be the same camel used in the combination)."],[1,"One footwork sequence maximum level 3, maximum thirty (30) seconds."]]},{"h":"Long program · 3:15 min ± 10 s","i":[[1,"A maximum of eight (8) jumps are allowed excluding the connecting one (1) rotation jumps in the combinations. (double axel and triples are not allowed)"],[1,"Maximum two (2) jumps combinations are allowed."],[1,"The number of jumps within the combination cannot be more than five (5). In calculating the value of the combination jumps the connecting jumps will not be counted. Combo jumps can contain a maximum of three (3) double rotation/axel jumps. It is mandatory to perform an Axel that can be presented also in combination."],[1,"Axel, singles, and doubles cannot be presented more than twice as jumps with technical value. If presented twice, one must be in combination."],[1,"Maximum two (2) spin elements are allowed. One of them must be a combination spin and must include a sit spin. Combination spins can have a maximum four (4) positions. The same kind of spin cannot be performed more than twice in the whole program (i.e. maximum two inverted, maximum two forward heel etc.). Broken is not allowed and the two spins must be different."],[1,"One (1) Choreo sequence maximum level 1, maximum thirty (30) seconds."]]}]},"Cadete":{"ws":"Cadet","sec":[{"h":"Short program · 2:30 min ± 5 s","i":[[1,"In all the short programs the same jump can only be presented once except for one (1) jump of the skater’s choice, which can be presented twice. Where a jump is presented twice, at least one must be in combo."],[1,"Axel – single, double or triple."],[1,"Jumps combination from two (2) to three (3) jumps including connecting jumps (one rotation jumps). In calculating the value of the combination jumps the connecting jumps will not be counted. No more than two (2) triples allowed."],[1,"Solo jump – single, double, triple... (cannot be an Axel)."],[1,"One position spin."],[1,"One combination spin. One of the spins must be a sit spin. Maximum four (4) positions."],[1,"One footwork sequence Youth: maximum level 4, maximum forty (40) seconds. Cadet: maximum level 3, maximum forty (40) seconds."]]},{"h":"Long program · 3:30 min ± 10 s","i":[[1,"A maximum of eight (8) jumps are allowed excluding the connecting one (1) rotation jumps in the combinations."],[1,"Maximum two (2) jumps combinations are allowed."],[1,"The number of jumps within the combination cannot be more than five (5) including the connecting jumps. In calculating the value of the combination jumps the connecting jumps will not be counted."],[1,"It is mandatory to perform an Axel jump (single, double, triple) that can be presented also in combination."],[1,"Axel, singles, doubles, and triples cannot be presented more than twice as jumps with technical value. If presented twice, one must be in combination."],[1,"Maximum two (2) spin elements are allowed. One of them must be a combination spin and must include a sit spin. Combination spins can have a maximum four (4) positions. The same kind of spin cannot be performed more than twice in the whole program (i.e. maximum two inverted, maximum two forward heel etc.). Broken is not allowed and the two spins must be different."],[1,"One (1) Choreo. sequence maximum level 1, maximum thirty (30) seconds."]]}]},"Juvenil":{"ws":"Youth","sec":[{"h":"Short program · 2:30 min ± 5 s","i":[[1,"In all the short programs the same jump can only be presented once except for one (1) jump of the skater’s choice, which can be presented twice. Where a jump is presented twice, at least one must be in combo."],[1,"Axel – single, double or triple."],[1,"Jumps combination from two (2) to three (3) jumps including connecting jumps (one rotation jumps). In calculating the value of the combination jumps the connecting jumps will not be counted. No more than two (2) triples allowed."],[1,"Solo jump – single, double, triple... (cannot be an Axel)."],[1,"One position spin."],[1,"One combination spin. One of the spins must be a sit spin. Maximum four (4) positions."],[1,"One footwork sequence Youth: maximum level 4, maximum forty (40) seconds. Cadet: maximum level 3, maximum forty (40) seconds."]]},{"h":"Long program · 4:00 min ± 10 s","i":[[0,"Jumps"],[1,"A maximum of eight jumps excluding the connecting one (1) rotation jumps in the combination."],[1,"Maximum three (3) jumps combinations."],[1,"The number of jumps within the combination cannot be more than five (5) including the connecting jumps. In calculating the value of the combination jumps the connecting jumps will not be counted."],[1,"It is mandatory to perform an Axel jump (single, double, triple) that can be presented also in combination."],[1,"Axel, singles, doubles, and triples cannot be presented more than twice as jumps with technical value. If presented twice, one must be in combination."],[0,"Spins"],[1,"Maximum two (2) spin elements are allowed. One of them MUST be a combination spin and must include a sit spin. Combination spins can have a maximum four (4) positions. The same kind of spin cannot be performed more than twice in the whole program (i.e. maximum two RBO Camels, maximum two LBI Sit etc.). The two spins must be different."],[0,"Footwork sequences"],[1,"One (1) Choreo sequence maximum level 1, maximum thirty (30) seconds."]]}]},"Junior":{"ws":"Junior","sec":[{"h":"Short program · 2:45 min ± 5 s","i":[[1,"In all the short programs the same jump can only be presented once except for one (1) jump of the skater’s choice, which can be presented twice. Where a jump is presented twice, at least one must be in combo."],[1,"Axel – single, double or triple."],[1,"Jumps combination from two (2) to three (3) jumps including connecting jumps (one rotation jumps). In calculating the value of the combination jumps the connecting jumps will not be counted. No more than two (2) triples allowed."],[1,"Solo jump – single, double, triple… (cannot be an Axel)."],[1,"One position spin."],[1,"One combination spin. One of the spins must be a sit spin. Maximum four (4) positions."],[1,"Footwork sequence maximum forty (40) seconds."]]},{"h":"Long program · 4:00 min ± 10 s","i":[[0,"Jumps"],[1,"A maximum of eight jumps excluding the connecting one (1) rotation jumps in the combination."],[1,"Maximum three (3) jumps combinations."],[1,"The number of jumps within the combination cannot be more than five (5) including the connecting jumps. In calculating the value of the combination jumps the connecting jumps will not be counted."],[1,"It is mandatory to perform an Axel jump (single, double, triple) that can be presented also in combination."],[1,"Axel, singles, doubles, and triples cannot be presented more than twice as jumps with technical value. If presented twice, one must be in combination."],[0,"Spins"],[1,"Maximum two (2) spin elements are allowed. One of them MUST be a combination spin and must include a sit spin. Combination spins can have a maximum four (4) positions. The same kind of spin cannot be performed more than twice in the whole program (i.e. maximum two RBO Camels, maximum two LBI Sit etc.). The two spins must be different."],[0,"Footwork sequences"],[1,"One (1) Choreo sequence maximum level 1, maximum thirty (30) seconds."]]}]},"Senior":{"ws":"Senior","sec":[{"h":"Short program · 2:45 min ± 5 s","i":[[1,"In all the short programs the same jump can only be presented once except for one (1) jump of the skater’s choice, which can be presented twice. Where a jump is presented twice, at least one must be in combo."],[1,"Axel – single, double or triple."],[1,"Jumps combination from two (2) to three (3) jumps including connecting jumps (one rotation jumps). In calculating the value of the combination jumps the connecting jumps will not be counted. No more than two (2) triples allowed."],[1,"Solo jump – single, double, triple… (cannot be an Axel)."],[1,"One position spin."],[1,"One combination spin. One of the spins must be a sit spin. Maximum four (4) positions."],[1,"Footwork sequence maximum forty (40) seconds."]]},{"h":"Long program · 4:00 min ± 10 s","i":[[0,"Jumps"],[1,"A maximum of eight jumps excluding the connecting one (1) rotation jumps in the combination."],[1,"Maximum three (3) jumps combinations."],[1,"The number of jumps within the combination cannot be more than five (5) including the connecting jumps. In calculating the value of the combination jumps the connecting jumps will not be counted."],[1,"It is mandatory to perform an Axel jump (single, double, triple) that can be presented also in combination."],[1,"Axel, singles, doubles, and triples cannot be presented more than twice as jumps with technical value. If presented twice, one must be in combination."],[0,"Spins"],[1,"Maximum two (2) spin elements are allowed. One of them MUST be a combination spin and must include a sit spin. Combination spins can have a maximum four (4) positions. The same kind of spin cannot be performed more than twice in the whole program (i.e. maximum two RBO Camels, maximum two LBI Sit etc.). The two spins must be different."],[0,"Footwork sequences"],[1,"One (1) Choreo sequence maximum level 1, maximum thirty (30) seconds."]]}]}};
+const PROG={"Basic":{"Benjamín":[[1,"Programa Libre de 2’ (+/-5’’)."],[1,"Un (1) Waltz Jump, siendo este el único salto permitido en el programa."],[1,"El Waltz Jump se puede realizar un máximo de tres (3) veces. Si se presenta tres (3) veces, una de ellas deberá ser en combinación."],[1,"Máximo de dos (2) Combo Jump de un máximo de tres (3) saltos, incluyendo los saltos de conexión."],[2,"Los saltos de conexión (patada a la luna y picadillo) en los Combo Jump se contabilizarán como No Jump. Es decir, no tendrán valor, pero se incluirán en el cómputo total del Combo Jump."],[2,"El Waltz Jump con entrada Mohawk se podrá utilizar para realizar los Combo Jump."],[1,"Una (1) two feet spin (pirueta de dos pies)."],[1,"Una (1) Footwork Sequence máximo nivel 1 y máximo 20 segundos. Para alcanzar el nivel, se deberán confirmar 2 pasos de los siguientes: chasse, swing, flat, roll; además de un body movement (alto, bajo o medio)."]],"Alevín":[[1,"Programa Libre de 2´ (+/-5’’)."],[1,"Saltos:"],[2,"Máximo de seis (6) saltos de una (1) rotación, incluyendo el Waltz Jump."],[2,"En los saltos de una (1) rotación, únicamente está permitido realizar Salchow y Toeloop."],[2,"El mismo salto de una (1) rotación se puede presentar un máximo de dos (2) veces."],[2,"Máximo de dos (2) Combo Jump de un máximo de dos (2) saltos."],[1,"Piruetas:"],[2,"Se pueden realizar un máximo de dos (2) Spins."],[2,"Una de ellas DEBE ser una Solo Spin."],[2,"Si se presenta una Combo Spin, será de máximo 3 posiciones."],[2,"Se permite spin de dos pies (QOE -3)."],[2,"Únicamente están permitidas las posiciones Upright y 2 pies."],[2,"La misma pirueta (posición base, pie y eje) no puede presentarse más de dos (2) veces."],[1,"Footwork sequence:"],[2,"Una (1) Footwork Sequence máximo nivel 1 y máximo 30 segundos. Para alcanzar el nivel, se deberán confirmar 4 pasos de los siguientes: chasse, swing, cross in front, open mohawk, body movement (alto, bajo o medio)."]],"Infantil":[[1,"Programa Libre de 2’15´´ (+/-10’’)."],[1,"Saltos:"],[2,"Máximo de diez (10) saltos de una (1) rotación, incluyendo el Waltz Jump."],[2,"En los saltos de una (1) rotación, únicamente está permitido realizar Salchow, Toeloop y Loop."],[2,"El mismo salto de una (1) rotación se puede presentar un máximo de tres (3) veces."],[2,"Máximo de dos (2) Combo Jump. Si se presentan dos, uno de ellos no puede tener más de cuatro (4) saltos y, el otro, no más de dos (2) saltos."],[1,"Piruetas:"],[2,"Se pueden realizar un máximo de dos (2) Spins."],[2,"Una de ellas DEBE ser una Solo Spin."],[2,"Otra DEBE ser una Combo Spin de máximo 3 posiciones."],[2,"Se permite spin de dos pies (QOE -3)."],[2,"Únicamente están permitidas las posiciones Upright y 2 pies."],[2,"La misma pirueta (posición base, pie y eje) no puede presentarse más de dos (2) veces."],[1,"Footwork Sequence:"],[2,"Una (1) Footwork Sequence máximo nivel 1 y máximo 30 segundos. Para alcanzar el nivel, se deberán confirmar 4 pasos de los siguientes: chasse, swing, cross in front, open mohawk, body movement (alto, bajo o medio)."]],"Cadete":[[1,"Programa Libre de 2’15´´ (+/-10’’)."],[1,"Saltos:"],[2,"Máximo de doce (12) saltos de una (1) rotación, incluyendo el Waltz Jump. Solo están permitidos saltos de una rotación."],[2,"El mismo salto de una (1) rotación se puede presentar un máximo de tres (3) veces."],[2,"Máximo de dos (2) Combo Jump de máximo cuatro (4) saltos."],[1,"Piruetas:"],[2,"Se pueden realizar un máximo de dos (2) Spins."],[2,"Una de ellas DEBE ser una Solo Spin."],[2,"Una de ellas DEBE ser una Combo Spin de máximo 3 posiciones."],[2,"Se permite spin de dos pies (QOE -3)."],[2,"Únicamente están permitidas las posiciones Upright y 2 pies."],[2,"La misma pirueta (posición base, pie y eje) no puede presentarse más de dos (2) veces."],[1,"Footwork Sequence:"],[2,"Una (1) Footwork Sequence máximo nivel 1 y máximo 30 segundos. Para alcanzar el nivel, se deberán confirmar 4 pasos de los siguientes: tres interior, tres exterior, mohawk abierto, traveling (uno horario y otro antihorario, solo uno se contará para el nivel), body movement (alto, bajo"],[2,"medio)."]],"Juvenil":[[1,"Programa Libre de 2’30´´ (+/-10’’)."],[1,"Saltos:"],[2,"Máximo de doce (12) saltos de una (1) rotación, incluyendo el Waltz Jump. Solo están permitidos saltos de una rotación."],[2,"El mismo salto de una (1) rotación se puede presentar un máximo de tres (3) veces."],[2,"Máximo de dos (2) Combo Jump de máximo cuatro (4) saltos."],[1,"Piruetas:"],[2,"Se pueden realizar un máximo de dos (2) Spins."],[2,"Una de ellas DEBE ser una Solo Spin."],[2,"Una de ellas DEBE ser una Combo Spin de máximo 3 posiciones."],[2,"Se permite spin de dos pies (QOE -3)."],[2,"Únicamente están permitidas las posiciones Upright y 2 pies."],[2,"La misma pirueta (posición base, pie y eje) no puede presentarse más de dos (2) veces."],[1,"Footwork Sequence:"],[2,"Una (1) Footwork Sequence máximo nivel 1 y máximo 30 segundos. Para alcanzar el nivel, se deberán confirmar 4 pasos de los siguientes: tres interior, tres exterior, mohawk abierto, traveling (uno horario y otro antihorario, solo uno se contará para el nivel), body movement (alto, bajo"],[2,"medio)."]],"Junior":[[1,"Programa Libre de 2’30´´ (+/-10’’)."],[1,"Saltos:"],[2,"Máximo de doce (12) saltos de una (1) rotación, incluyendo el Waltz Jump. Solo están permitidos saltos de una rotación."],[2,"El mismo salto de una (1) rotación se puede presentar un máximo de tres (3) veces."],[2,"Máximo de dos (2) Combo Jump de máximo cuatro (4) saltos."],[1,"Piruetas:"],[2,"Se pueden realizar un máximo de dos (2) Spins."],[2,"Una de ellas DEBE ser una Solo Spin."],[2,"Una de ellas DEBE ser una Combo Spin de máximo 3 posiciones."],[2,"Se permite spin de dos pies (QOE -3)."],[2,"Únicamente están permitidas las posiciones Upright y 2 pies."],[2,"La misma pirueta (posición base, pie y eje) no puede presentarse más de dos (2) veces."],[1,"Footwork Sequence:"],[2,"Una (1) Footwork Sequence máximo nivel 1 y máximo 30 segundos. Para alcanzar el nivel, se deberán confirmar 4 pasos de los siguientes: tres interior, tres exterior, mohawk abierto, traveling (uno horario y otro antihorario, solo uno se contará para el nivel), body movement (alto, bajo"],[2,"medio)."]],"Senior":[[1,"Programa Libre de 2’30´´ (+/-10’’)."],[1,"Saltos:"],[2,"Máximo de doce (12) saltos de una (1) rotación, incluyendo el Waltz Jump. Solo están permitidos saltos de una rotación."],[2,"El mismo salto de una (1) rotación se puede presentar un máximo de tres (3) veces."],[2,"Máximo de dos (2) Combo Jump de máximo cuatro (4) saltos."],[1,"Piruetas:"],[2,"Se pueden realizar un máximo de dos (2) Spins."],[2,"Una de ellas DEBE ser una Solo Spin."],[2,"Una de ellas DEBE ser una Combo Spin de máximo 3 posiciones."],[2,"Se permite spin de dos pies (QOE -3)."],[2,"Únicamente están permitidas las posiciones Upright y 2 pies."],[2,"La misma pirueta (posición base, pie y eje) no puede presentarse más de dos (2) veces."],[1,"Footwork Sequence:"],[2,"Una (1) Footwork Sequence máximo nivel 1 y máximo 30 segundos. Para alcanzar el nivel, se deberán confirmar 4 pasos de los siguientes: tres interior, tres exterior, mohawk abierto, traveling (uno horario y otro antihorario, solo uno se contará para el nivel), body movement (alto, bajo"],[2,"medio)."]]},"Intermediate":{"Benjamín":[[1,"Programa Libre de 2’ (+/-5’’)."],[1,"Saltos:"],[2,"Se permite un máximo de 8 saltos de 1 rotación incluyendo el Waltz Jump."],[2,"Máximo de 2 Combo Jump. El número máximo de saltos permitido es de 2."],[2,"El mismo salto no puede presentarse más de 2 veces."],[1,"Piruetas:"],[2,"Se DEBEN realizar dos (2) Spins."],[2,"Una de ellas DEBE ser un combo spin, máximo 3 posiciones."],[2,"La otra DEBE ser un solo spin."],[2,"Se permite spin de dos pies (QOE -3)."],[2,"Solo posiciones UP y de 2 Pies están permitidas."],[1,"Footwork sequence:"],[2,"Una secuencia de pasos máximo nivel 1. Para alcanzar el nivel, se deberán confirmar 4 pasos de los siguientes: tres interior, tres exterior, mohawk abierto, traveling (uno horario y otro antihorario, solo uno se contará para el nivel), body movement (alto, bajo o medio). Máximo 30 segundos."]],"Alevín":[[1,"Programa Libre de 2’15’’ (+/- 10’’)."],[1,"Saltos:"],[2,"Se permite un máximo de 10 saltos de 1 rotación incluyendo el Waltz Jump. Solo saltos de una rotación están permitidos."],[2,"Máximo de 2 Combo Jump. Si se presentan 2, uno de ellos de máximo 4 saltos y el otro no puede ser de más de 2 saltos."],[2,"Es obligatorio presentar un elemento Toe Loop (simple), solo o en combinación."],[2,"El mismo salto no puede presentarse más de 3 veces."],[1,"Piruetas:"],[2,"Se permite un máximo de 2 piruetas:"],[2,"Las piruetas deben ser diferentes."],[2,"Una de ellas DEBE ser un combo spin, máximo 3 posiciones."],[2,"Se permite spin de dos pies (QOE -3)."],[2,"Solo posiciones UP, 2 pies y Sit están permitidas."],[1,"Footwork Sequence:"],[2,"Una secuencia de pasos máximo nivel 1. Para alcanzar el nivel, se deberán confirmar 4 pasos de los siguientes: tres interior, tres exterior, mohawk abierto, traveling (uno horario y otro antihorario, solo uno se contará para el nivel). Máximo 30 segundos."]],"Infantil":[[1,"Programa Libre de 2’45’’ (+/- 10’’)."],[1,"Saltos:"],[2,"Se permite un máximo de 12 saltos de 1 rotación. Se puede realizar Axel, doble Toe Loop y doble Salchow dentro de los 12 saltos."],[2,"Máximo de 2 Combo Jump. El número de saltos en la combinación no puede ser más de 4 saltos."],[2,"Es obligatorio presentar un elemento Axel solo o en combinación."],[2,"Es obligatorio presentar un elemento Toe Loop (simple o doble), solo"],[2,"en combinación."],[2,"Axel y Dobles no se pueden presentar más de 2 veces. Si se realizan 2, como mínimo una tiene que ser en combinación."],[2,"El mismo salto de una rotación no puede presentarse más de 3 veces."],[1,"Piruetas:"],[2,"Se permite un máximo de 2 piruetas."],[2,"Las piruetas deben ser diferentes."],[2,"Una de ellas DEBE ser un combo spin, máximo 4 posiciones y debe incluir una SIT."],[2,"Si se presentan 2 Combo Spins, una debe tener máximo 4 posiciones y la otra, un máximo 3 posiciones."],[2,"Solo posiciones UP y SIT están permitidas."],[1,"Footwork Sequence:"],[2,"Una secuencia de pasos de máximo nivel 1. Máximo 30 segundos."]],"Cadete":[[1,"Programa Libre de 2’45’’ (+/- 10’’)."],[1,"Saltos:"],[2,"Se permite un máximo de 12 saltos de 1 rotación. Se puede realizar Axel, doble Toe Loop y doble Salchow dentro de los 12 saltos."],[2,"Máximo de 2 Combo Jump. El número de saltos en la combinación no puede ser más de 4 saltos."],[2,"Es obligatorio presentar un elemento Axel solo o en combinación."],[2,"Es obligatorio presentar un elemento Toe Loop (simple o doble), solo"],[2,"en combinación."],[2,"Axel y Dobles no se pueden presentar más de 2 veces. Si se realizan 2, como mínimo una tiene que ser en combinación."],[2,"El mismo salto de una rotación no puede presentarse más de 3 veces."],[1,"Piruetas:"],[2,"Se permite un máximo de 2 piruetas:"],[2,"Las piruetas deben ser diferentes."],[2,"Una de ellas DEBE ser un combo spin, máximo 4 posiciones y debe incluir una SIT."],[2,"Si se presentan 2 Combo Spins, una debe tener máximo 4 posiciones y la otra, un máximo 3 posiciones."],[2,"Todas las piruetas están permitidas excepto Broken, Heel e Inverted."],[1,"Footwork Sequence:"],[2,"Una secuencia de pasos máximo nivel 2. Máximo 30 segundos."]],"Juvenil":[[1,"Programa Libre de 3’ (+/- 10’’)."],[1,"Saltos:"],[2,"Se permite un máximo de 12 saltos de 1 rotación. Se puede realizar Axel, doble Toe Loop y Doble Salchow dentro de los 12 saltos."],[2,"Máximo de 2 Combo Jump. El número de saltos en la combinación no puede ser más de 4 saltos."],[2,"Es obligatorio presentar un elemento Axel solo o en combinación."],[2,"Es obligatorio presentar un elemento Loop (simple), solo o en combinación."],[2,"Axel y Dobles no se pueden presentar más de 2 veces. Si se realizan 2, como mínimo una tiene que ser en combinación."],[2,"El mismo salto de una rotación no puede presentarse más de 3 veces."],[1,"Piruetas:"],[2,"Se permite un máximo de 2 piruetas."],[2,"Las piruetas deben ser diferentes."],[2,"Una de ellas DEBE ser una combo spin, máximo 4 posiciones y debe incluir una SIT."],[2,"Si se presentan 2 Combo Spins, una debe tener máximo 4 posiciones y la otra máximo 3 posiciones."],[2,"Todas las piruetas están permitidas excepto Broken e Inverted."],[1,"Footwork Sequence:"],[2,"Una secuencia de pasos máximo nivel 3. Máximo 30 segundos."]],"Junior":[[1,"Programa Libre de 3’ (+/- 10’’)."],[1,"Saltos:"],[2,"Se permite un máximo de 12 saltos de 1 rotación. Se puede realizar Axel, doble Toe Loop y Doble Salchow dentro de los 12 saltos."],[2,"Máximo de 2 Combo Jump. El número de saltos en la combinación no puede ser más de 4 saltos."],[2,"Es obligatorio presentar un elemento Axel solo o en combinación."],[2,"Es obligatorio presentar un elemento Loop (simple), solo o en combinación."],[2,"Axel y Dobles no se pueden presentar más de 2 veces. Si se realizan 2, como mínimo una tiene que ser en combinación."],[2,"El mismo salto de una rotación no puede presentarse más de 3 veces."],[1,"Piruetas:"],[2,"Se permite un máximo de 2 piruetas."],[2,"Las piruetas deben ser diferentes."],[2,"Una de ellas DEBE ser una combo spin, máximo 4 posiciones y debe incluir una SIT."],[2,"Si se presentan 2 Combo Spins, una debe tener máximo 4 posiciones y la otra máximo 3 posiciones."],[2,"Todas las piruetas están permitidas excepto Broken e Inverted."],[1,"Footwork Sequence:"],[2,"Una secuencia de pasos máximo nivel 3. Máximo 30 segundos."]],"Senior":[[1,"Programa Libre de 3’ (+/- 10’’)."],[1,"Saltos:"],[2,"Se permite un máximo de 12 saltos de 1 rotación. Se puede realizar Axel, doble Toe Loop y Doble Salchow dentro de los 12 saltos."],[2,"Máximo de 2 Combo Jump. El número de saltos en la combinación no puede ser más de 4 saltos."],[2,"Es obligatorio presentar un elemento Axel solo o en combinación."],[2,"Es obligatorio presentar un elemento Loop (simple), solo o en combinación."],[2,"Axel y Dobles no se pueden presentar más de 2 veces. Si se realizan 2, como mínimo una tiene que ser en combinación."],[2,"El mismo salto de una rotación no puede presentarse más de 3 veces."],[1,"Piruetas:"],[2,"Se permite un máximo de 2 piruetas."],[2,"Las piruetas deben ser diferentes."],[2,"Una de ellas DEBE ser una combo spin, máximo 4 posiciones y debe incluir una SIT."],[2,"Si se presentan 2 Combo Spins, una debe tener máximo 4 posiciones y la otra máximo 3 posiciones."],[2,"Todas las piruetas están permitidas excepto Broken e Inverted."],[1,"Footwork Sequence:"],[2,"Una secuencia de pasos máximo nivel 3. Máximo 30 segundos."]]}};
+const PP_CODES=[['CoJ','Combination Jump'],['SJu','Solo Jump'],['CSp','Combination Spin'],['SSp','Solo Spin'],['FoSq','Footwork Sequence'],['ChSt','Choreo Step Sequence']];
+const PP_SHORT=['Infantil','Cadete','Juvenil','Junior','Senior'];
+function ppCat(a){const nv=a.categoria,cat=a.edad=='Prebenjamín'&&nv?'Benjamín':a.edad;if(nv=='Nacional'&&WSP[cat])return WSP[cat].ws;return [cat,nv].filter(Boolean).join(' ')}
+function ppKinds(a){return a.categoria=='Nacional'&&PP_SHORT.includes(a.edad)?['short','free']:['free']}
+let ppLib=null;
+function ppLoad(){return ppLib||(ppLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>{ppLib=null;ko(new Error('No se pudo cargar el generador de PDF'))};document.head.appendChild(s)}))}
+function dlgPlanned(a){
+  if(!a)return;const kinds=ppKinds(a),P=a.planned||{};let cur=kinds[kinds.length-1];
+  const N={free:12,short:7},T={free:'FREE',short:'SHORT'};
+  const hdr=P.hdr||{};
+  const sec=k=>{const d=P[k]||{},R=d.rows||[];return `<div class="ppsec" data-k="${k}" ${k==cur?'':'hidden'}>
+<p class="proghd">${T[k]} PROGRAM CONTENT SHEET 2026</p>
+<div class="ppgrid"><label>${T[k][0]+T[k].slice(1).toLowerCase()} — Music<input name="${k}_music" value="${esc(d.music||'')}" placeholder="Title / artist"></label><label>Choreography<input name="${k}_choreo" value="${esc(d.choreo||'')}" placeholder="Choreographer"></label></div>
+<p class="lv" style="margin:0">ELEMENTS — ${T[k]} PROGRAM · start time in mins:secs and code.</p>
+<table class="pptab"><thead><tr><th>#</th><th>Time</th><th>Code</th><th>Notes</th></tr></thead><tbody>${Array.from({length:N[k]},(_,i)=>{const r=R[i]||{};return `<tr><td>${i+1}</td><td><input name="${k}_t${i}" value="${esc(r.t||'')}" placeholder="0:00" inputmode="numeric" pattern="\\d{1,2}:[0-5]\\d" title="mins:secs, e.g. 0:35"></td><td><select name="${k}_c${i}"><option value=""></option>${PP_CODES.map(([c,l])=>`<option value="${c}" ${r.c==c?'selected':''}>${c} · ${l}</option>`).join('')}</select></td><td><input name="${k}_n${i}" value="${esc(r.n||'')}"></td></tr>`}).join('')}</tbody></table></div>`};
+  dlgf.innerHTML=`<h3>PLANNED PROGRAM</h3>
+<div class="ppgrid"><label>Competitor's name<input name="h_name" value="${esc(hdr.name||a.nombre||'')}"></label><label>Category<input name="h_cat" value="${esc(hdr.cat||ppCat(a))}"></label><label>Representing<select name="h_rep">${['Club','Federation','Region','State'].map(x=>`<option ${ (hdr.rep||'Club')==x?'selected':''}>${x}</option>`).join('')}</select></label><label>Federation / Club<input name="h_club" value="${esc(hdr.club||'Club Patín Demo')}"></label></div>
+${kinds.length>1?`<div class="pptabs">${kinds.map(k=>`<button type="button" class="btn sm${k==cur?' pri':''}" data-ppk="${k}">${T[k]} program</button>`).join('')}</div>`:''}
+${kinds.map(sec).join('')}
+<p class="note" id="ppmsg" hidden></p>
+<div class="acts"><button class="btn" value="cancel" formnovalidate>Cerrar</button><button class="btn" type="button" id="pppdf">Descargar PDF</button><button class="btn pri" value="ok">Guardar</button></div>`;
+  dlg.classList.add('wide');
+  const read=()=>{const f=new FormData(dlgf),o={hdr:{name:f.get('h_name')||'',cat:f.get('h_cat')||'',rep:f.get('h_rep')||'Club',club:f.get('h_club')||''}};for(const k of kinds)o[k]={music:f.get(k+'_music')||'',choreo:f.get(k+'_choreo')||'',rows:Array.from({length:N[k]},(_,i)=>({t:(f.get(k+'_t'+i)||'').trim(),c:f.get(k+'_c'+i)||'',n:(f.get(k+'_n'+i)||'').trim()}))};return o};
+  const save=o=>W(db.doc('alumnos/'+a.id).update({planned:{...(a.planned||{}),...o}}));
+  const msg=t=>{const m=dlgf.querySelector('#ppmsg');m.textContent=t;m.hidden=!t};
+  dlgf.querySelectorAll('[data-ppk]').forEach(b=>b.onclick=()=>{cur=b.dataset.ppk;dlgf.querySelectorAll('[data-ppk]').forEach(x=>x.classList.toggle('pri',x==b));dlgf.querySelectorAll('.ppsec').forEach(s=>s.hidden=s.dataset.k!=cur)});
+  ppLoad().catch(()=>{});
+  dlgf.querySelector('#pppdf').onclick=async()=>{const o=read();save(o);msg('Preparando el PDF…');try{const J=await ppLoad();const blob=ppPdf(J,o,cur);const fn=`${T[cur][0]+T[cur].slice(1).toLowerCase()}-program-${(o.hdr.name||'skater').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-')}.pdf`;const dl=null;if(dl){await dl.save({filename:fn,data:blob});msg('PDF descargado.')}else{const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();msg('PDF descargado.')}}catch(e){msg(e?.code=='declined'?'Descarga cancelada.':'No se pudo descargar: '+(e?.message||e))}};
+  onSave=()=>{save(read())};dlg.showModal();
+}
+function ppPdf(J,o,k){
+  const doc=new J({unit:'mm',format:'a4'}),Wd=210,M=14,T={free:'FREE',short:'SHORT'},d=o[k],n=d.rows.length;
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(`${T[k]} PROGRAM CONTENT SHEET 2026`,Wd/2,18,{align:'center'});
+  let y=26;doc.setFontSize(9);
+  const box=(x,w,lab,val)=>{doc.setDrawColor(0);doc.rect(x,y,w,11);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(90);doc.text(lab,x+1.5,y+3.5);doc.setTextColor(0);doc.setFontSize(10.5);doc.setFont('helvetica','bold');doc.text(doc.splitTextToSize(val||'',w-3)[0]||'',x+1.5,y+8.8)};
+  const hw=(Wd-2*M)/2;box(M,hw,"COMPETITOR'S NAME",o.hdr.name);box(M+hw,hw,'CATEGORY',o.hdr.cat);y+=11;
+  box(M,hw,'REPRESENTING',o.hdr.rep);box(M+hw,hw,'FEDERATION / CLUB',o.hdr.club);y+=16;
+  doc.setFillColor(20);doc.rect(M,y,Wd-2*M,7,'F');doc.setTextColor(255);doc.setFontSize(9.5);doc.text(`CHOREOGRAPHY — ${T[k]}`,M+2,y+4.9);doc.setTextColor(0);y+=7;
+  box(M,hw,'MUSIC',d.music);box(M+hw,hw,'CHOREOGRAPHER',d.choreo);y+=16;
+  doc.setFillColor(20);doc.rect(M,y,Wd-2*M,7,'F');doc.setTextColor(255);doc.text(`ELEMENTS — ${T[k]} PROGRAM`,M+2,y+4.9);doc.setTextColor(0);y+=7;
+  const cw=[10,22,26,40,Wd-2*M-98],cx=cw.reduce((a,w,i)=>(a.push(a[i]+w),a),[M]);
+  doc.setFillColor(235);doc.rect(M,y,Wd-2*M,6,'F');doc.rect(M,y,Wd-2*M,6);doc.setFontSize(8);doc.text('DECLARED',cx[1]+(cw[1]+cw[2])/2,y+4.2,{align:'center'});doc.text('ELEMENTS PERFORMED',cx[3]+(cw[3]+cw[4])/2,y+4.2,{align:'center'});doc.line(cx[1],y,cx[1],y+6);doc.line(cx[3],y,cx[3],y+6);y+=6;
+  const hd=['#','Time','Code','(Tech Panel)','Notes'];doc.setFillColor(245);doc.rect(M,y,Wd-2*M,6,'F');hd.forEach((h,i)=>{doc.rect(cx[i],y,cw[i],6);doc.text(h,cx[i]+cw[i]/2,y+4.2,{align:'center'})});y+=6;
+  const rh=n>8?9.5:11;doc.setFontSize(10.5);
+  d.rows.forEach((r,i)=>{const v=[String(i+1),r.t,r.c,'',r.n];v.forEach((t,j)=>{doc.rect(cx[j],y,cw[j],rh);doc.setFont('helvetica',j==2?'bold':'normal');const s=doc.splitTextToSize(t||'',cw[j]-3);doc.text(s.slice(0,2),j==4?cx[j]+1.5:cx[j]+cw[j]/2,y+(s.length>1?rh/2-1:rh/2+1.4),{align:j==4?'left':'center'})});y+=rh});
+  y+=6;doc.setFontSize(8);doc.setFont('helvetica','bold');doc.text('ELEMENT CODES',M,y);doc.setFont('helvetica','normal');y+=4.5;
+  PP_CODES.forEach(([c,l],i)=>{const x=M+(i%3)*62,yy=y+Math.floor(i/3)*4.5;doc.setFont('helvetica','bold');doc.text(c,x,yy);doc.setFont('helvetica','normal');doc.text('= '+l,x+10,yy)});
+  doc.setTextColor(120);doc.text('Club Patín Demo',Wd-M,290,{align:'right'});
+  return doc.output('blob');
+}
+const OBJ=[['saltos','Saltos'],['piruetas','Piruetas'],['nivel','Nivel']];
+function dlgObjetivos(a){if(!a)return;const o=a.objetivos||{};
+openDlg(`<h3>OBJETIVOS</h3><p class="lv" style="margin:-6px 0 0">${esc(a.nombre)} · uno por línea</p>${OBJ.map(([k,l])=>`<label>${l}<textarea name="${k}" rows="4" style="min-height:96px" placeholder="Escribe un objetivo por línea">${esc((o[k]||[]).join('\n'))}</textarea></label>`).join('')}`,
+f=>{const v={};for(const[k]of OBJ)v[k]=(f.get(k)||'').split('\n').map(x=>x.trim()).filter(Boolean);W(db.doc('alumnos/'+a.id).update({objetivos:v}))})}
+function dlgMaterial(a){if(!a)return;const m=a.material||{};
+openDlg(`<h3>MATERIAL</h3><p class="lv" style="margin:-6px 0 0">${esc(a.nombre)}</p><label>Bota<input name="bota" value="${esc(m.bota||'')}"></label><label>Plancha<input name="plancha" value="${esc(m.plancha||'')}"></label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="roscaEsp" style="width:20px;height:20px" ${m.roscaEsp?'checked':''}>Freno rosca especial</label><label>Ruedas<input name="ruedas" value="${esc(m.ruedas||'')}"></label>`,
+f=>{W(db.doc('alumnos/'+a.id).update({material:{bota:(f.get('bota')||'').trim(),plancha:(f.get('plancha')||'').trim(),roscaEsp:!!f.get('roscaEsp'),ruedas:(f.get('ruedas')||'').trim()}}))})}
+dlg.addEventListener('close',()=>dlg.classList.remove('wide'));
+function dlgProg(a){
+  const nv=a.categoria,cat=a.edad=='Prebenjamín'&&nv?'Benjamín':a.edad;let body;
+  if(!cat)body=`<p class="note">Falta la categoría de edad de ${esc(a.nombre)}. Añádela en Editar.</p>`;
+  else if(nv=='Nacional'){const W=WSP[cat];if(W){const li=it=>it.map(([lv,t])=>lv==0?`<li class="sub">${esc(t)}</li>`:`<li class="l${lv}">${esc(t)}</li>`).join('');dlgf.innerHTML=`<p class="proghd">FREE SKATING</p><h3>${esc(W.ws.toUpperCase())} · NACIONAL</h3><p class="lv" style="margin:-6px 0 0">${esc(a.nombre)} · ${esc(cat)} = ${esc(W.ws)}</p>${W.sec.map(x=>`<h4 class="progsec">${esc(x.h)}</h4><ul class="prog">${li(x.i)}</ul>`).join('')}<p class="lv" style="margin:6px 0 0">World Skate · Free Skating Official Regulation 2027 (update July 2026).</p><div class="acts"><button class="btn pri" value="cancel">Cerrar</button></div>`;onSave=null;dlg.showModal();return}body=`<p class="note">World Skate no tiene programa para la categoría ${esc(cat)}.</p>`}
+  else if(!nv)body=`<p class="note">${esc(a.nombre)} no tiene nivel (Basic o Intermediate), así que no tiene programa asignado.</p>`;
+  else{const L=PROG[nv]?.[cat];body=L?`<ul class="prog">${L.map(([lv,t])=>`<li class="l${lv}">${esc(t)}</li>`).join('')}</ul><p class="lv" style="margin:6px 0 0">Reglamento Artístico FNP 2026-2027 · ${esc(nv)} JDN.</p>`:`<p class="note">El reglamento no tiene programa ${esc(nv)} para la categoría ${esc(cat)}.</p>`}
+  dlgf.innerHTML=`<p class="proghd">LIBRE</p><h3>CATEGORÍA ${esc((cat||'—').toUpperCase())}${nv?' · '+esc(nv.toUpperCase()):''}</h3><p class="lv" style="margin:-6px 0 0">${esc(a.nombre)}</p>${body}<div class="acts"><button class="btn pri" value="cancel">Cerrar</button></div>`;
+  onSave=null;dlg.showModal();
+}
+const PADRES='https://tu-club.app/familias/';
+const famSel=new Set();let famMsg='';
+const famText=ids=>{const L=ids.map(alu).filter(a=>a&&a.codigoPadres);if(!L.length)return'';const n=L.map(a=>a.nombre.split(' ')[0]);const nombres=n.length>1?n.slice(0,-1).join(', ')+' y '+n[n.length-1]:n[0];return `Hola, os paso el enlace del club para ver los pagos pendientes y las próximas competiciones de ${nombres}: ${PADRES}#${L.map(a=>a.codigoPadres).join('-')}\nEs personal, por favor no lo compartáis.`};
+function vFam(){
+  const L=filtered().filter(a=>a.codigoPadres);
+  return `<div class="bar"><h2>Enlaces para familias</h2>${searchBox()}</div>
+  <p class="note">Cada familia ve solo lo de sus hijos. Pulsa <b>Copiar</b> y pégalo en WhatsApp. Para hermanos, márcalos y pulsa <b>Copiar enlace de hermanos</b>: tendrán un solo enlace.</p>
+  <div class="bar"><button class="btn pri" data-act="famCopy" ${famSel.size?'':'disabled'}>Copiar enlace de hermanos (${famSel.size})</button>${famSel.size?'<button class="btn" data-act="famClear">Desmarcar</button>':''}</div>
+  ${famMsg?`<div class="card" style="padding:12px 14px;margin-bottom:12px"><p class="note" style="margin:0 0 6px">${esc(famMsg)}</p></div>`:''}
+  ${catChips()}
+  <div class="list">${L.map(a=>`<div class="card row"><label style="display:flex;gap:10px;align-items:center;flex:1 1 160px;font-weight:600"><input type="checkbox" data-fsel="${esc(a.id)}" ${famSel.has(a.id)?'checked':''} style="width:20px;height:20px">${esc(a.nombre)}</label>${catTag(a.categoria)}<button class="btn sm" data-fcopy="${esc(a.id)}">Copiar</button></div>`).join('')}</div>`;
+}
+async function famCopy(ids){const t=famText(ids);if(!t)return;try{await navigator.clipboard.writeText(t);famMsg='Copiado. Pégalo en WhatsApp: '+t}catch(e){famMsg='No se ha podido copiar automáticamente. Mantén pulsado y copia este texto: '+t}render()}
+function vVest(){
+  const all=S.alumnos.filter(a=>a.vest),L=filtered(true).filter(a=>a.vest);
+  if(!all.length)return `<div class="bar"><h2>Sudaderas</h2></div><div class="card empty"><h3>Sin pedido de sudaderas</h3><p>Añade la talla desde la ficha de cada alumno (Alumnos → Editar).</p></div>`;
+  const tallas={};all.forEach(a=>{const t=a.vest.sudadera;if(t)tallas[t]=(tallas[t]||0)+1});
+  const orden=['10 o 3XS','12 o 2XS','14 o XS','S','M','L','XL'];const keys=Object.keys(tallas).sort((x,y)=>(orden.indexOf(x)+99*(orden.indexOf(x)<0))-(orden.indexOf(y)+99*(orden.indexOf(y)<0)));
+  const pag=all.filter(a=>a.vest.pagado).length,sin=all.filter(a=>!a.vest.sudadera).length,pant=all.filter(a=>a.vest.pantalon).length;
+  return `<div class="bar"><h2>Sudaderas</h2>${searchBox()}</div>
+  <div class="sum"><div class="card"><b>${pag}/${all.length}</b><span>Han pagado · faltan ${all.length-pag}</span></div><div class="card"><b>${all.length-sin}</b><span>Sudaderas con talla${sin?` · ${sin} sin talla`:''}</span></div><div class="card"><b>${pant}</b><span>Pantalones</span></div></div>
+  <p class="note">Tallas a pedir: ${keys.map(k=>`<b>${esc(k)}</b> ${tallas[k]}`).join(' · ')}</p>
+  <div class="card scroll"><table><thead><tr><th>Nombre</th><th>Sudadera</th><th>Pantalón</th><th class="c">Pagado</th></tr></thead><tbody>
+  ${L.map(a=>`<tr><td><button class="tag" data-edit="${esc(a.id)}" style="font-weight:600">${esc(a.nombre)}</button>${a.soloVestuario?' <span class="lv">(solo vestuario)</span>':''}</td><td>${esc(a.vest.sudadera)||'<span class="lv">—</span>'}</td><td>${esc(a.vest.pantalon)||'<span class="lv">—</span>'}</td><td class="c"><button class="tog ${a.vest.pagado?'on':''}" data-vest="${esc(a.id)}" aria-pressed="${!!a.vest.pagado}">${a.vest.pagado?'✓ Sí':'No'}</button></td></tr>`).join('')}
+  </tbody></table></div><p class="note">Toca un nombre para cambiar su talla.</p>`;
+}
+const ST={convocado:['Convocado',''],superada:['Superada ✓','ok'],no:['No superada','ko']};
+function cardPrueba(p){const f=fmtD(p.fecha);if(p.dias)f.d=p.dias;const c=p.convocados||{};const ids=Object.keys(c).filter(alu).sort((x,y)=>byName(alu(x),alu(y)));return `<div class="card ev ${p.fecha&&p.fecha<today?'past':''}"><div class="d">${f.d}<small>${esc(f.m)}</small></div><div><span class="kind pr">Prueba de acceso</span><h3>${esc(p.nombre)}</h3><div style="margin-top:4px">${catTag(p.nivel)} <span class="lv">${esc(p.lugar||'')}</span></div></div>
+  <div class="who">${ids.map(id=>`<button class="tag ${ST[c[id]]?.[1]||''}" data-res="${esc(p.id)}" data-a="${esc(id)}">${esc(alu(id).nombre)} · ${ST[c[id]]?.[0]||'Convocado'}</button>`).join('')||'<span class="lv">Nadie convocado aún.</span>'}
+  <button class="btn sm" data-pick="pruebas" data-id="${esc(p.id)}">Elegir patinadores</button><button class="btn sm" data-editev="pruebas" data-id="${esc(p.id)}">Editar</button></div></div>`}
+function cardCamp(e){const f=fmtD(e.fecha);if(e.dias)f.d=e.dias;const ids=(e.asistentes||[]).filter(alu).sort((x,y)=>byName(alu(x),alu(y)));return `<div class="card ev ${e.fecha&&e.fecha<today?'past':''}"><div class="d">${f.d}<small>${esc(f.m)}</small></div><div><span class="kind">Campeonato</span><h3>${esc(e.nombre)}</h3><div class="lv" style="margin-top:4px">${catTag(e.categoria)} ${esc(e.lugar||'')}${e.lugar?' · ':''}${ids.length} patinador${ids.length==1?'':'es'}${e.notas?' · '+esc(e.notas):''}</div></div>
+  <div class="who">${ids.map(id=>`<span class="tag">${esc(alu(id).nombre)}</span>`).join('')}<button class="btn sm" data-pick="campeonatos" data-id="${esc(e.id)}">Quién va</button><button class="btn sm" data-editev="campeonatos" data-id="${esc(e.id)}">Editar</button></div></div>`}
+let calF='Todo';
+function vCal(){
+  const items=[...S.pruebas.map(x=>({...x,_k:'p'})),...S.campeonatos.map(x=>({...x,_k:'c'}))].filter(x=>calF=='Todo'||(calF=='Pruebas'?x._k=='p':x._k=='c'));
+  items.sort((a,b)=>{const pa=a.fecha&&a.fecha<today,pb=b.fecha&&b.fecha<today;return (pa-pb)||(pa?(b.fecha||'').localeCompare(a.fecha||''):(a.fecha||'').localeCompare(b.fecha||''))});
+  return `<div class="bar"><h2>Calendario</h2><button class="btn" data-act="newPrueba">+ Prueba</button><button class="btn pri" data-act="newCamp">+ Campeonato</button></div>
+  <div class="chips">${['Todo','Campeonatos','Pruebas'].map(c=>`<button class="chip" data-calf="${c}" aria-pressed="${calF==c}">${c}</button>`).join('')}<button class="chip" data-act="importCamps">Importar fechas</button></div>
+  <p class="note">Próximas fechas primero; las pasadas, al final. En las pruebas, toca un nombre para cambiar su resultado: al marcar “Superada” sube de categoría.</p>
+  ${items.length?`<div class="list">${items.map(x=>x._k=='p'?cardPrueba(x):cardCamp(x)).join('')}</div>`:`<div class="card empty"><h3>Calendario vacío</h3><p>Añade una prueba o un campeonato con los botones de arriba.</p></div>`}`;
+}
+
+/* ---------- dialogs ---------- */
+let onSave=null;
+function openDlg(html,save){dlgf.innerHTML=html+`<div class="acts">${dlgf.dataset.del?'':''}<button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Guardar</button></div>`;onSave=save;dlg.showModal()}
+dlgf.addEventListener('submit',e=>{const v=e.submitter?.value;if(v=='ok'&&onSave){e.preventDefault();const r=onSave(new FormData(dlgf));if(r!==false)dlg.close()}});
+const catSel=(v,name='categoria')=>`<select name="${name}">${['',...CATS].map(c=>`<option value="${c}" ${c==v?'selected':''}>${c||'— Sin nivel —'}</option>`).join('')}</select>`;
+const delBtn=lbl=>`<button type="button" class="btn del" data-confirmdel>${lbl}</button>`;
+dlgf.addEventListener('click',e=>{const g=e.target.closest('[data-all]');if(g){let n=g.parentElement.nextElementSibling;while(n&&n.tagName=='LABEL'){n.querySelector('input').checked=true;n=n.nextElementSibling}return}const b=e.target.closest('[data-confirmdel]');if(!b)return;if(b.dataset.armed){dlg.close();b._do&&b._do()}else{b.dataset.armed=1;b.textContent='Pulsa otra vez para borrar'}});
+function armDel(fn){const b=dlgf.querySelector('[data-confirmdel]');if(b)b._do=fn}
+
+function dlgAlumno(a){
+  a=a||{};const nv=a.niveles||[];
+  openDlg(`<h3>${a.id?'Editar alumno':'Nuevo alumno'}</h3>
+  <label>Nombre<input name="nombre" required value="${esc(a.nombre)}"></label>
+  <label>Nivel${catSel(a.categoria)}</label>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label>Categoría de edad<select name="edad"><option value="">—</option>${EDADES.map(e=>`<option ${e==a.edad?'selected':''}>${e}</option>`).join('')}</select></label><label>Año de nacimiento<input name="nacimiento" type="number" inputmode="numeric" min="1950" max="2030" value="${esc(a.nacimiento??'')}"></label></div>
+  <label>Nº de federación<input name="federacion" value="${esc(a.federacion)}" inputmode="numeric"></label>
+  <label>Cuota mensual<select name="tarifa">${[39,49].map(n=>`<option value="${n}" ${tar(a)==n?'selected':''}>${n} €/mes</option>`).join('')}</select></label>
+  <label>Talla sudadera<input name="sud" value="${esc(a.vest?.sudadera)}" placeholder="12 o 2XS, S, M…"></label>
+  <label>Pantalón (talla, si lo pide)<input name="pant" value="${esc(a.vest?.pantalon)}"></label>
+  <label>Notas<input name="notas" value="${esc(a.notas)}"></label>
+  ${a.id?delBtn('Borrar alumno'):''}`,fd=>{
+    const d={nombre:fd.get('nombre').trim(),categoria:fd.get('categoria'),notas:fd.get('notas').trim(),tarifa:+fd.get('tarifa')||39,edad:fd.get('edad'),nacimiento:+fd.get('nacimiento')||null,federacion:fd.get('federacion').trim()};
+    const sud=fd.get('sud').trim(),pant=fd.get('pant').trim();if(a.vest||sud||pant)d.vest={...(a.vest||{pagado:false}),sudadera:sud,pantalon:pant};if(!d.nombre)return false;
+    if(a.id)W(db.doc('alumnos/'+a.id).update(d));else W(db.collection('alumnos').add({...d,cuotas:{}}));
+  });
+  if(a.id)armDel(()=>W(db.doc('alumnos/'+a.id).delete()));
+}
+function dlgImport(){
+  openDlg(`<h3>Importar alumnos</h3><p class="note">Un alumno por línea. Opcional: categoría detrás de “;” o tabulador (Basic, Intermediate o Nacional). También vale copiar dos columnas de Excel.</p>
+  <textarea name="txt" placeholder="Lucía García; Basic&#10;Marcos Pérez; Intermediate&#10;Ana López"></textarea>`,fd=>{
+    const lines=fd.get('txt').split('\n').map(l=>l.trim()).filter(Boolean);
+    const have=new Set(S.alumnos.map(a=>(a.nombre||'').toLowerCase()));
+    (async()=>{for(const l of lines){const [n,c]=l.split(/[;\t]/).map(x=>(x||'').trim());if(!n||have.has(n.toLowerCase()))continue;have.add(n.toLowerCase());try{await db.collection('alumnos').add({nombre:n,categoria:guessCat(c),niveles:[],notas:'',cuotas:{}})}catch(e){fail(e);break}}})();
+  });
+}
+function dlgPago(tipo,p){
+  p=p||{};const L=[...S.alumnos].sort(byName);/* all incl. solo vestuario */
+  openDlg(`<h3>${p.id?'Editar':'Nuevo'} ${tipo=='material'?'pago de material':'pedido'}</h3>
+  <label>Alumno<select name="alumnoId" required><option value="">Elige alumno</option>${L.map(a=>`<option value="${esc(a.id)}" ${a.id==p.alumnoId?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select></label>
+  <label>Concepto<input name="concepto" required value="${esc(p.concepto)}" placeholder="${tipo=='material'?'Ruedas, protecciones…':'Ruedas, maillot, chaqueta…'}"></label>
+  <label>Importe (€)<input name="importe" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(p.importe??'')}"></label>
+  <label>Fecha<input name="fecha" type="date" value="${esc(p.fecha||today)}"></label>
+  <label>Pedido (opcional)<input name="pedido" value="${esc(p.pedido)}" placeholder="Pedido dic. 2026"></label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" name="pagado" style="width:20px;height:20px" ${p.pagado?'checked':''}>Ya está pagado</label>
+  ${p.id?delBtn('Borrar'):''}`,fd=>{
+    const d={tipo,alumnoId:fd.get('alumnoId'),concepto:fd.get('concepto').trim(),importe:parseFloat(fd.get('importe'))||0,fecha:fd.get('fecha'),pedido:fd.get('pedido').trim(),pagado:!!fd.get('pagado')};if(!d.alumnoId||!d.concepto)return false;
+    if(p.id)W(db.doc('pagos/'+p.id).set(d));else W(db.collection('pagos').add(d));
+  });
+  if(p.id)armDel(()=>W(db.doc('pagos/'+p.id).delete()));
+}
+function dlgEvent(col,e){
+  e=e||{};const pr=col=='pruebas';
+  openDlg(`<h3>${e.id?'Editar':'Nueva'} ${pr?'prueba de acceso':'campeonato'}</h3>
+  <label>Nombre<input name="nombre" required value="${esc(e.nombre)}" placeholder="${pr?'Acceso a Intermediate':'Trofeo de invierno'}"></label>
+  <label>Fecha (primer día)<input name="fecha" type="date" value="${esc(e.fecha||'')}"></label>
+  <label>Días (opcional, ej. 6-7)<input name="dias" value="${esc(e.dias)}"></label>
+  <label>Lugar<input name="lugar" value="${esc(e.lugar)}"></label>
+  ${pr?`<label>Categoría a la que da acceso${catSel(e.nivel,'nivel')}</label>`:`<label>Para qué categoría${catSel(e.categoria)}</label>`}
+  ${e.id?delBtn('Borrar'):''}`,fd=>{
+    const d={nombre:fd.get('nombre').trim(),fecha:fd.get('fecha'),lugar:fd.get('lugar').trim(),dias:fd.get('dias').trim()};if(pr)d.nivel=fd.get('nivel');else d.categoria=fd.get('categoria');if(!d.nombre)return false;
+    if(e.id)W(db.doc(col+'/'+e.id).update(d));else W(db.collection(col).add({...d,...(pr?{convocados:{}}:{asistentes:[]})}));
+  });
+  if(e.id)armDel(()=>W(db.doc(col+'/'+e.id).delete()));
+}
+function dlgImportCamps(){
+  openDlg(`<h3>Importar calendario</h3><p class="note">Una línea por campeonato: fecha; nombre; lugar. Fecha como 15/02/2027.</p>
+  <textarea name="txt" placeholder="15/02/2027; Trofeo de invierno; Zaragoza&#10;20/03/2027; Campeonato autonómico; Huesca"></textarea>`,fd=>{
+    const lines=fd.get('txt').split('\n').map(l=>l.trim()).filter(Boolean);
+    (async()=>{for(const l of lines){const [f,n,lu]=l.split(/[;\t]/).map(x=>(x||'').trim());if(!n&&!f)continue;try{await db.collection('campeonatos').add({fecha:parseDate(f),nombre:n||f,lugar:lu||'',asistentes:[]})}catch(e){fail(e);break}}})();
+  });
+}
+function dlgPick(col,id){
+  const e=S[col].find(x=>x.id==id);if(!e)return;const pr=col=='pruebas';
+  const sel=new Set(pr?Object.keys(e.convocados||{}):(e.asistentes||[]));
+  const groups=[...CATS,''].map(c=>[c,real().filter(a=>(a.categoria||'')==c).sort(byName)]).filter(g=>g[1].length);
+  openDlg(`<h3>${esc(e.nombre)}</h3><p class="note">${pr?'¿A quién llevamos a esta prueba?':'¿Quién va a este campeonato?'}</p>
+  <div class="checks">${groups.map(([c,L])=>`<h4>${c||'Sin nivel'} <button type="button" class="btn sm" data-all="${c}">Marcar todos</button></h4>${L.map(a=>`<label><input type="checkbox" name="s" value="${esc(a.id)}" ${sel.has(a.id)?'checked':''}>${esc(a.nombre)}</label>`).join('')}`).join('')||'<p class="note">Primero añade alumnos.</p>'}</div>`,fd=>{
+    const ids=fd.getAll('s');
+    if(pr){const c={};ids.forEach(i=>c[i]=(e.convocados||{})[i]||'convocado');W(db.doc(col+'/'+id).set({...clean(e),convocados:c}))}
+    else W(db.doc(col+'/'+id).update({asistentes:ids}));
+  });
+}
+function clean(o){const r={...o};delete r.id;return r}
+
+/* ---------- DEMO: base de datos local con datos ficticios ---------- */
+const DEMO_KEY='demo-club-v1';
+function demoSeed(){
+  const A=[
+  // nombre, edad, nacimiento, nivel, tarifa, T1 pagado, sudadera, pantalón, vest pagado
+  ['Lucía Martín Ortega','Infantil',2013,'Nacional',49,1,'S','S',1],
+  ['Carla Navarro Ruiz','Cadete',2012,'Nacional',49,1,'M','',1],
+  ['Sofía Romero Gil','Juvenil',2010,'Nacional',49,1,'M','M',1],
+  ['Martina Serrano Vidal','Alevín',2015,'Nacional',49,1,'12 o 2XS','',0],
+  ['Daniela Castro León','Infantil',2014,'Nacional',49,0,'14 o XS','14 o XS',0],
+  ['Paula Iglesias Moreno','Junior',2008,'Nacional',49,1,'M','',1],
+  ['Alba Herrero Sanz','Infantil',2013,'Intermediate',49,1,'S','',1],
+  ['Valeria Molina Prieto','Alevín',2016,'Intermediate',39,1,'12 o 2XS','',1],
+  ['Irene Ramos Lozano','Benjamín',2017,'Intermediate',39,1,'10 o 3XS','',0],
+  ['Noa Blanco Méndez','Alevín',2015,'Intermediate',39,0,'12 o 2XS','',0],
+  ['Elena Cano Garrido','Cadete',2011,'Intermediate',49,1,'S','S',1],
+  ['Hugo Delgado Pascual','Infantil',2014,'Intermediate',39,1,'14 o XS','',1],
+  ['Claudia Rubio Vega','Juvenil',2009,'Intermediate',49,1,'M','',1],
+  ['Aitana Suárez Campos','Benjamín',2018,'Basic',39,1,'10 o 3XS','',1],
+  ['Lola Fuentes Arias','Benjamín',2017,'Basic',39,1,'10 o 3XS','',0],
+  ['Mario Cabrera Nieto','Alevín',2016,'Basic',39,0,'','',0],
+  ['Vega Pardo Calvo','Prebenjamín',2019,'Basic',39,1,'10 o 3XS','',1],
+  ['Julia Santos Mora','Benjamín',2018,'Basic',39,1,'10 o 3XS','',1],
+  ['Inés Domínguez Rey','Alevín',2015,'Basic',39,1,'12 o 2XS','',1],
+  ['Olivia Gallego Soto','Infantil',2013,'Basic',39,1,'14 o XS','',0],
+  ['Emma Vázquez Pena','Prebenjamín',2020,'Basic',39,0,'','',0],
+  ['Leo Marín Benito','Benjamín',2017,'Basic',39,1,'10 o 3XS','',1],
+  ['Chloe Peña Carmona','Prebenjamín',2019,'',39,1,'','',0],
+  ['Adriana Lorenzo Font','Prebenjamín',2020,'',39,1,'','',0],
+  ['Nerea Ibáñez Roca','Benjamín',2018,'',39,0,'','',0],
+  ['Ane Echeverría Sáez','Alevín',2016,'',39,1,'12 o 2XS','',1]
+  ];
+  const S={alumnos:[],pagos:[],campeonatos:[],pruebas:[],prepfisica:[],facturacion:[],gastos:[]};
+  const ids=[];
+  A.forEach((r,i)=>{const id='a'+String(i+1).padStart(2,'0');ids.push(id);
+    const a={id,nombre:r[0],edad:r[1],nacimiento:r[2],categoria:r[3],tarifa:r[4],cuotas:{T1:!!r[5]},federacion:r[3]?String(31000+i*37):'',notas:'',codigoPadres:'demo'+(i+1)};
+    if(r[6]||r[7])a.vest={sudadera:r[6],pantalon:r[7],pagado:!!r[8]};
+    S.alumnos.push(a)});
+  S.alumnos.push({id:'v1',nombre:'Marta Ortega (madre)',soloVestuario:true,vest:{sudadera:'M',pantalon:'',pagado:false},cuotas:{}});
+  const g=n=>S.alumnos.find(a=>a.nombre.startsWith(n));
+  Object.assign(g('Lucía'),{material:{bota:'Risport Electra Light 36',plancha:'Roll-Line Mistral',roscaEsp:true,ruedas:'Roll-Line Giotto 57D'},objetivos:{saltos:['Doble flip limpio','Axel en combinación','Doble loop'],piruetas:['Camel exterior atrás nivel 3','Sit spin con cambio de pie'],nivel:['Mantener Nacional y clasificar al Cto. de España']},
+    planned:{hdr:{name:'Lucía Martín Ortega',cat:'Espoir',rep:'Club',club:'Club Patín Demo'},free:{music:'Experience · L. Einaudi',choreo:'Laura Pérez',rows:[{t:'0:12',c:'SJu',n:'2Lz'},{t:'0:30',c:'CoJ',n:'1A+2T'},{t:'0:52',c:'CSp',n:'Camel–Sit'},{t:'1:20',c:'SJu',n:'2F'},{t:'1:45',c:'ChSt',n:''},{t:'2:20',c:'CoJ',n:'2S+1Lo+2S'},{t:'2:50',c:'SSp',n:'Upright'}]},short:{music:'Clair de lune · Debussy',choreo:'Laura Pérez',rows:[{t:'0:10',c:'SJu',n:'1A'},{t:'0:35',c:'CoJ',n:'2S+2T'},{t:'1:00',c:'CSp',n:'Sit–Camel'},{t:'1:30',c:'FoSq',n:''},{t:'1:50',c:'SSp',n:'Camel'}]}}});
+  Object.assign(g('Carla'),{material:{bota:'Edea Ice Fly 37',plancha:'Roll-Line Variant M',roscaEsp:false,ruedas:'Roll-Line Matrix'},objetivos:{saltos:['Doble Axel','Combinación de 3 dobles'],piruetas:['Broken invertida'],nivel:['Podio en el autonómico']}});
+  Object.assign(g('Alba'),{material:{bota:'Risport RF3 34',plancha:'Roll-Line Mistral',roscaEsp:false,ruedas:'Komplex Boxer'},objetivos:{saltos:['Axel','Doble toeloop'],piruetas:['Combo spin con Sit'],nivel:['Prueba de acceso a Nacional en primavera']}});
+  Object.assign(g('Aitana'),{material:{bota:'Risport Antares 30',plancha:'Roll-Line Kosmos',roscaEsp:false,ruedas:'Roll-Line Leopard'},objetivos:{saltos:['Waltz jump con entrada mohawk','Salchow'],piruetas:['Pirueta de dos pies estable'],nivel:['Pasar a Intermediate']}});
+  Object.assign(g('Valeria'),{objetivos:{saltos:['Toeloop en combinación','Loop'],piruetas:['Sit spin'],nivel:['Footwork nivel 1 confirmado']}});
+  const P=[['Lucía','Ruedas Roll-Line Giotto (8)',96.6,1],['Carla','Maillot competición',68.25,1],['Sofía','Chaqueta de club',42,1],['Alba','Bota Risport RF3',283.5,0],['Irene','Protecciones rodillas',22.05,1],['Noa','Freno + rodamientos',36.75,0],['Hugo','Ruedas Komplex',58.8,1],['Aitana','Funda patines',15.75,1],['Martina','Plancha Roll-Line Mistral',231,0],['Elena','Maillot competición',68.25,1],['Lola','Cubrepatines',18.9,0],['Inés','Ruedas Roll-Line Leopard',52.5,1],['Paula','Rodamientos Twincam',47.25,1],['Leo','Casco y protecciones',39.9,0]];
+  P.forEach(([n,c,imp,pg],i)=>S.pagos.push({id:'p'+(i+1),tipo:'pedido',alumnoId:g(n).id,concepto:c,importe:imp,fecha:i<8?'2026-11-14':'2026-12-02',pedido:i<8?'Pedido noviembre 2026':'Pedido diciembre 2026',pagado:!!pg}));
+  S.pagos.push({id:'p99',tipo:'pedido',alumnoId:'v1',concepto:'Sudadera adulto',importe:31.5,fecha:'2026-12-02',pedido:'Pedido diciembre 2026',pagado:false});
+  const months=['sep','oct','nov','dic'];
+  [['Lucía',4],['Carla',4],['Sofía',4],['Paula',3],['Elena',4],['Claudia',2],['Alba',4],[null,3,'Andrea Ruiz'],[null,4,'Raquel Gómez']].forEach(([n,k,ext],i)=>{const pagos={};months.slice(0,k).forEach(m=>pagos[m]=true);S.prepfisica.push(n?{id:'pf'+(i+1),alumnoId:g(n).id,nombre:g(n).nombre,pagos}:{id:'pf'+(i+1),alumnoId:null,nombre:ext,pagos})});
+  const who=L=>L.map(n=>g(n).id);
+  S.campeonatos=[
+   {id:'c1',nombre:'Trofeo de otoño',fecha:'2026-11-15',lugar:'Logroño',categoria:'Basic',asistentes:who(['Aitana','Lola','Julia','Inés','Leo'])},
+   {id:'c2',nombre:'Jornada Intermediate 1',fecha:'2027-01-24',lugar:'Pamplona',categoria:'Intermediate',asistentes:who(['Alba','Valeria','Irene','Noa','Elena','Hugo','Claudia'])},
+   {id:'c3',nombre:'Tecnificación Nacional',fecha:'2027-02-13',lugar:'Zaragoza',categoria:'Nacional',asistentes:who(['Lucía','Carla','Sofía','Martina','Daniela','Paula'])},
+   {id:'c4',nombre:'Jornada Basic 1',fecha:'2027-02-28',lugar:'Tudela',categoria:'Basic',asistentes:who(['Aitana','Lola','Mario','Vega','Julia','Inés','Olivia','Leo'])},
+   {id:'c5',nombre:'Campeonato autonómico',dias:'6-7',fecha:'2027-03-06',lugar:'Huesca',categoria:'Nacional',asistentes:who(['Lucía','Carla','Sofía','Paula'])},
+   {id:'c6',nombre:'Jornada Intermediate 2',fecha:'2027-04-11',lugar:'Estella',categoria:'Intermediate',asistentes:who(['Alba','Valeria','Irene','Elena','Claudia'])},
+   {id:'c7',nombre:'Jornada Basic 2',fecha:'2027-05-09',lugar:'Burlada',categoria:'Basic',asistentes:who(['Aitana','Vega','Julia','Inés','Leo'])},
+   {id:'c8',nombre:'Campeonato de España',dias:'18-20',fecha:'2027-06-18',lugar:'Valladolid',categoria:'Nacional',asistentes:who(['Lucía','Sofía'])}];
+  S.pruebas=[
+   {id:'pr1',nombre:'Acceso a Intermediate',fecha:'2026-11-29',lugar:'Pamplona',nivel:'Intermediate',convocados:{[g('Aitana').id]:'superada',[g('Lola').id]:'no',[g('Inés').id]:'superada'}},
+   {id:'pr2',nombre:'Acceso a Nacional',fecha:'2027-03-21',lugar:'Pamplona',nivel:'Nacional',convocados:{[g('Alba').id]:'convocado',[g('Elena').id]:'convocado'}}];
+  // los que superaron la prueba ya subieron de nivel
+  g('Aitana').categoria='Intermediate';g('Inés').categoria='Intermediate';
+  S.facturacion=[{id:'2026-10',sinClase:1},{id:'2026-12',sinClase:2}];
+  S.gastos=[
+   ['Alquiler pista polideportivo (sep)',120,'2026-09-30'],['Seguro de responsabilidad civil',310,'2026-09-20'],
+   ['Alquiler pista polideportivo (oct)',240,'2026-10-31'],['Material de club: conos y colchonetas',145.8,'2026-10-08'],
+   ['Alquiler pista polideportivo (nov)',240,'2026-11-30'],['Inscripciones Trofeo de otoño',125,'2026-11-05'],['Tasas prueba de acceso',60,'2026-11-25'],
+   ['Alquiler pista polideportivo (dic)',180,'2026-12-01'],['Música y edición de programas',85,'2026-12-03']
+  ].map(([c,i,f],k)=>({id:'g'+(k+1),concepto:c,importe:i,fecha:f}));
+  return S;
+}
+function demoDb(){
+  let S;try{S=JSON.parse(localStorage.getItem(DEMO_KEY))}catch(e){}
+  if(!S||!S.alumnos)S=demoSeed();
+  const L={};let n=0;
+  const save=()=>{try{localStorage.setItem(DEMO_KEY,JSON.stringify(S))}catch(e){}};
+  const emit=c=>(L[c]||[]).forEach(f=>f({docs:(S[c]||[]).map(d=>{const {id,...r}=d;return{id,data:()=>JSON.parse(JSON.stringify(r))}}),metadata:{fromCache:false}}));
+  const ch=c=>{save();setTimeout(()=>emit(c))};
+  const split=p=>{const [c,id]=p.split('/');S[c]=S[c]||[];return[c,id]};
+  return{
+    collection:c=>({onSnapshot(cb){(L[c]=L[c]||[]).push(cb);setTimeout(()=>emit(c));return()=>{}},add(d){S[c]=S[c]||[];const id='n'+Date.now().toString(36)+(n++);S[c].push({...JSON.parse(JSON.stringify(d)),id});ch(c);return Promise.resolve({id})}}),
+    doc:p=>{const [c,id]=split(p);const i=()=>S[c].findIndex(x=>x.id==id);return{
+      update(d){const k=i();if(k>=0)S[c][k]={...S[c][k],...JSON.parse(JSON.stringify(d))};ch(c);return Promise.resolve()},
+      set(d){const k=i(),v={...JSON.parse(JSON.stringify(d)),id};if(k>=0)S[c][k]=v;else S[c].push(v);ch(c);return Promise.resolve()},
+      delete(){const k=i();if(k>=0)S[c].splice(k,1);ch(c);return Promise.resolve()}}},
+    reset(){S=demoSeed();save();Object.keys(L).forEach(emit)}
+  };
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t||dlg.contains(t))return;const d=t.dataset;
+  if(d.tab){tab=d.tab;err='';try{localStorage.setItem('demo-tab',tab)}catch(e){};render();scrollTo(0,0);return}
+  if(d.f){filt=d.f;render();return}
+  if(d.calf){calF=d.calf;render();return}
+  if(d.act=='newAlu')return dlgAlumno();
+  if(d.act=='import')return dlgImport();
+  if(d.act=='newPago')return dlgPago(d.tipo);
+  if(d.act=='newPrueba')return dlgEvent('pruebas');
+  if(d.act=='newCamp')return dlgEvent('campeonatos');
+  if(d.act=='importCamps')return dlgImportCamps();
+  if(d.prog)return dlgProg(alu(d.prog));
+  if(d.plan)return dlgPlanned(alu(d.plan));
+  if(d.mat)return dlgMaterial(alu(d.mat));
+  if(d.obj)return dlgObjetivos(alu(d.obj));
+  if(d.edit)return dlgAlumno(alu(d.edit));
+  if(d.editpago){const p=S.pagos.find(x=>x.id==d.editpago);return p&&dlgPago(p.tipo,p)}
+  if(d.editev)return dlgEvent(d.editev,S[d.editev].find(x=>x.id==d.id));
+  if(d.pick)return dlgPick(d.pick,d.id);
+  if(d.cuota){const a=alu(d.cuota);if(!a)return;const c={...(a.cuotas||{}),[d.t]:!a.cuotas?.[d.t]};return W(db.doc('alumnos/'+a.id).update({cuotas:c}))}
+  if(d.act=='famCopy')return famCopy([...famSel]);
+  if(d.act=='famClear'){famSel.clear();famMsg='';return render()}
+  if(d.fcopy)return famCopy([d.fcopy]);
+  if(d.act=='newPF')return dlgPF();
+  if(d.act=='factLock'){factOk=false;try{sessionStorage.removeItem('demo-fact')}catch(e){};return render()}
+  if(d.act=='newGasto')return factOk&&dlgGasto();
+  if(d.editgasto)return dlgGasto(S.gastos.find(x=>x.id==d.editgasto));
+  if(d.sc){const f=S.facturacion.find(x=>x.id==d.sc);const n=Math.max(0,(+f?.sinClase||0)+(+d.dv));return W(db.doc('facturacion/'+d.sc).set({sinClase:n}))}
+  if(d.editpf)return dlgPF(S.prepfisica.find(x=>x.id==d.editpf));
+  if(d.pf){const x=S.prepfisica.find(y=>y.id==d.pf);if(!x)return;return W(db.doc('prepfisica/'+x.id).update({pagos:{...(x.pagos||{}),[d.t]:!x.pagos?.[d.t]}}))}
+  if(d.vest){const a=alu(d.vest);return a&&W(db.doc('alumnos/'+a.id).update({vest:{pagado:!a.vest?.pagado}}))}
+  if(d.pago){const p=S.pagos.find(x=>x.id==d.pago);return p&&W(db.doc('pagos/'+p.id).update({pagado:!p.pagado}))}
+  if(d.res){const p=S.pruebas.find(x=>x.id==d.res);if(!p)return;const order=['convocado','superada','no'];const cur=(p.convocados||{})[d.a]||'convocado';const nx=order[(order.indexOf(cur)+1)%3];
+    W(db.doc('pruebas/'+p.id).set({...clean(p),convocados:{...p.convocados,[d.a]:nx}}));
+    const a=alu(d.a);if(nx=='superada'&&a&&p.nivel){if(CATS.indexOf(p.nivel)>CATS.indexOf(a.categoria||''))W(db.doc('alumnos/'+a.id).update({categoria:p.nivel}))}
+  }
+});
+document.addEventListener('change',e=>{const id=e.target.dataset?.fsel;if(id){e.target.checked?famSel.add(id):famSel.delete(id);render()}});
+document.addEventListener('submit',e=>{if(e.target.id=='factf'){e.preventDefault();factTry(document.getElementById('factpw').value)}});
+document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value;render()}});
+
+function sub(col){return db.collection(col).onSnapshot(s=>{S[col]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){loaded=true;clearTimeout(timer)}render()},e=>{err='No se pueden leer los datos ahora mismo.';clearTimeout(timer);render()})}
+let timer;
+render();
+(async()=>{
+  db=demoDb();
+  {const rb=document.getElementById('demoreset');let armed=0;rb.onclick=()=>{if(armed){db.reset();rb.textContent='Restablecer';armed=0}else{armed=1;rb.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{armed=0;rb.textContent='Restablecer'},4000)}}}
+  if(!db){render();return}
+  timer=setTimeout(()=>{if(!loaded){err='Los datos tardan en llegar; puede que lo que ves no esté al día.';render()}},10000);
+  ['alumnos','pagos','campeonatos','pruebas','prepfisica','facturacion','gastos'].forEach(sub);
+  render();
+})();
+}
+</script>
+
+</body></html>
