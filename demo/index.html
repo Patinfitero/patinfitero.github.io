@@ -231,10 +231,10 @@ body{background:linear-gradient(180deg,#f8fafa 0,#eceff0 100%) fixed}
 .acard,.kpi,.next{box-shadow:var(--sh2),var(--hi)}
 .kpi,.tiles button,.next,.notes,.acard .acts2 button,.btn,.chip,.tog,.tag{transition:transform .12s,box-shadow .12s,filter .12s}
 .kpi:active,.tiles button:active,.next:active,.notes:active{transform:translateY(2px);box-shadow:var(--sh1)}
-.btn{background:linear-gradient(180deg,#fff,#f3f1ec);box-shadow:0 1px 2px rgba(20,18,12,.10),var(--hi)}
+.btn{background:linear-gradient(180deg,#fff,#eef4f4);box-shadow:0 1px 2px rgba(20,18,12,.10),var(--hi)}
 .btn.pri{background:linear-gradient(180deg,#a3dcdf,#6cbec2);border-color:#5aaeb2;box-shadow:0 2px 0 #3f9599,0 3px 8px rgba(63,149,153,.3),inset 0 1px 0 rgba(255,255,255,.45)}
 .btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
-.chip{box-shadow:0 1px 2px rgba(20,18,12,.08),var(--hi)}
+.chip{background:linear-gradient(180deg,#fff,#eef4f4);box-shadow:0 2px 0 #c9d6d7,0 3px 6px rgba(20,18,12,.08),var(--hi)}.chip:active{transform:translateY(2px)}
 .chip[aria-pressed=true]{background:linear-gradient(180deg,#2a2a2a,#111);box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
 .tog{box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}.tog:active{transform:translateY(1px)}
 .next{background:linear-gradient(160deg,#2b2b2b,#111 60%)}
@@ -247,6 +247,22 @@ body{background:linear-gradient(180deg,#f8fafa 0,#eceff0 100%) fixed}
 header{box-shadow:0 2px 10px rgba(20,18,12,.06)}
 dialog{box-shadow:0 20px 50px rgba(0,0,0,.3)}
 input,select,textarea{box-shadow:inset 0 1px 3px rgba(20,18,12,.08)}
+/* raised buttons everywhere */
+.acard .acts2{gap:8px;padding:0 12px 12px;border-top:0}
+.acard .acts2 button{border:1px solid #d9e3e4;margin:0;padding:10px 2px;background:linear-gradient(180deg,#fff,#eef4f4);box-shadow:0 2px 0 #c9d6d7,0 3px 6px rgba(20,18,12,.10),inset 0 1px 0 #fff}
+.acard .acts2 button:nth-child(3n){border-right:1px solid #d9e3e4}
+.acard .acts2 button:hover,.acard .acts2 button:focus-visible{background:linear-gradient(180deg,#f2fafa,#dff0f1)}
+.acard .acts2 button:active{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+.tag{background:linear-gradient(180deg,#fff,#eef4f4);box-shadow:0 1px 0 #c9d6d7,0 2px 4px rgba(20,18,12,.08)}
+.tag:active{transform:translateY(1px);box-shadow:none}
+.tog{box-shadow:0 2px 0 rgba(180,35,47,.25),0 2px 5px rgba(0,0,0,.08)}
+.tog.on{box-shadow:0 2px 0 rgba(15,125,82,.25),0 2px 5px rgba(0,0,0,.08)}
+.tog:active{transform:translateY(2px);box-shadow:none}
+.tiles button{background:linear-gradient(180deg,#fff,#eef4f4);box-shadow:0 2px 0 #c9d6d7,0 4px 10px rgba(20,18,12,.10),inset 0 1px 0 #fff}
+.tiles button svg{color:#1d6b6f}
+.fsb{background:linear-gradient(180deg,#fff,#eef4f4);box-shadow:0 2px 0 #c9d6d7,0 3px 6px rgba(20,18,12,.10)}
+.btn{box-shadow:0 2px 0 #c9d6d7,0 3px 6px rgba(20,18,12,.10),inset 0 1px 0 #fff}
+.btn.pri{background:linear-gradient(180deg,#a3dcdf,#6cbec2);border-color:#5aaeb2;color:#0f2e30;box-shadow:0 2px 0 #3f9599,0 4px 10px rgba(63,149,153,.35),inset 0 1px 0 rgba(255,255,255,.5)}
 .demobadge{flex:none;width:40px;height:40px;display:grid;place-items:center;background:var(--acc);color:#111;font:900 14px Roboto,sans-serif}
 #demoreset{margin-left:auto;width:auto;padding:0 10px;font:500 13px Roboto,sans-serif}#demoreset+.fsb{margin-left:0}
 </style>
