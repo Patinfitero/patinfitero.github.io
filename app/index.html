@@ -337,6 +337,8 @@ body{background:#f5f5f5}
 .tec{--gold:#111;--bgc:#f4f4f4}.tec h2 span.n{color:#fff}.tec .curve span:nth-of-type(2){color:#fff}
 .demobadge{color:#fff}
 .tecl button{border-left-color:#fff}
+.remind{display:grid;gap:4px;background:#fff;border:2px solid #111;box-shadow:4px 4px 0 #111;padding:12px 14px;margin-bottom:12px}.remind .k{justify-self:start;background:#111;color:#fff;font:400 16px/1.15 var(--disp);letter-spacing:.03em;text-transform:uppercase;padding:3px 9px}.remind b{font:400 24px/1.05 var(--disp);text-transform:uppercase}.remind span{font-size:14px;color:var(--mute)}.remind .btn{justify-self:start;margin-top:6px}
+.sec:first-child{margin-top:0}
 #fs{display:none}
 </style>
 
@@ -530,16 +532,16 @@ function vInicio(){
   const ped=S.pagos.filter(p=>p&&!p.pagado),pedE=ped.reduce((x,p)=>x+(+p.importe||0),0);
   const sud=S.alumnos.filter(a=>a.vest&&a.vest.sudadera&&!a.vest.pagado).length;
   const ev=[...S.pruebas.map(x=>({...x,_k:'Prueba'})),...S.campeonatos.map(x=>({...x,_k:'Campeonato'}))].filter(x=>x.fecha&&x.fecha>=today).sort((a,b)=>a.fecha.localeCompare(b.fecha));
-  const nc=ev.find(x=>x._k=='Campeonato');const niv=c=>all.filter(a=>a.categoria==c).length;
-  const d=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
-  let h=`<div class="hello"><h2>Hola, Iván</h2><p>${esc(d)}</p></div>`;
-  if(nc){const f=fmtD(nc.fecha);const n=(nc.asistentes||[]).filter(alu).length;h+=`<button class="next" data-tab="calendario"><div class="d">${nc.dias?esc(nc.dias):f.d}<small>${esc(f.m)}</small></div><div><div class="k">Próximo campeonato</div><h3>${esc(nc.nombre)}</h3><p>${esc(nc.lugar||'')}${nc.lugar?' · ':''}${n} patinador${n==1?'':'es'}</p></div></button>`}
-  h+=`<div class="kpis"><button class="kpi" data-tab="alumnos"><b>${all.length}</b><span>Alumnos</span><em>${niv('Iniciación')} Inic. · ${niv('Basic')} Basic · ${niv('Intermediate')} Inter. · ${niv('Nacional')} Nac.</em></button>
+  const niv=c=>all.filter(a=>a.categoria==c).length;
+    let h='';
+  {const lim=new Date(Date.now()+15*864e5).toISOString().slice(0,10);const R=S.pruebas.filter(x=>x.fecha&&x.fecha>=today&&x.fecha<=lim&&!x.inscEnviada).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+   h+=R.map(x=>{const f=fmtD(x.fecha),n=Math.round((new Date(x.fecha)-new Date(today))/864e5),c=Object.keys(x.convocados||{}).filter(alu).length;return `<div class="remind"><div class="k">Enviar inscripciones</div><b>${esc(x.nombre)}</b><span>${x.dias?esc(x.dias):f.d} ${esc(f.m)}${x.lugar?' · '+esc(x.lugar):''} · ${n==0?'es hoy':n==1?'falta 1 día':'faltan '+n+' días'} · ${c} convocado${c==1?'':'s'}</span><button class="btn sm" data-insc="${esc(x.id)}">Ya están enviadas</button></div>`}).join('')}
+  if(ev.length)h+=`<div class="sec">Próximas fechas</div><div class="mini">${ev.slice(0,4).map(x=>{const f=fmtD(x.fecha);return `<div><span class="dd">${f.d}<small>${esc(f.m.split(' ')[0])}</small></span><span class="t"><b>${esc(x.nombre)}</b><span>${x._k}${x.lugar?' · '+esc(x.lugar):''}</span></span></div>`}).join('')}</div>`;
+  h+=`<div class="sec">Resumen</div><div class="kpis"><button class="kpi" data-tab="alumnos"><b>${all.length}</b><span>Alumnos</span><em>${niv('Iniciación')} Inic. · ${niv('Basic')} Basic · ${niv('Intermediate')} Inter. · ${niv('Nacional')} Nac.</em></button>
   <button class="kpi" data-tab="cuotas"><b>${all.length-pend.length}/${all.length}</b><span>Cuotas ${tl[1]}</span><em class="${pend.length?'no':'ok'}">${pend.length?`Faltan ${pend.length} · ${eur(deb)}`:'Todo cobrado'}</em></button>
   <button class="kpi" data-tab="pedidos"><b class="money">${eur(pedE)}</b><span>Pedidos por cobrar</span><em class="${ped.length?'no':'ok'}">${ped.length?ped.length+' pendiente'+(ped.length==1?'':'s'):'Nada pendiente'}</em></button>
   <button class="kpi" data-tab="vestuario"><b>${sud}</b><span>Sudaderas sin pagar</span><em class="${sud?'no':'ok'}">${sud?'Por cobrar':'Todo cobrado'}</em></button></div>`;
   {const t=(S.notas.find(x=>x.id=='general')?.texto||'').trim();h+=`<button class="notes" data-act="notas"><span class="k">${svg('notas')}Notas</span><span class="t" style="color:var(--mute)">${t?'Toca para abrir tus notas.':'Toca para escribir tus notas.'}</span></button>`}
-  if(ev.length)h+=`<div class="sec">Próximas fechas</div><div class="mini">${ev.slice(0,4).map(x=>{const f=fmtD(x.fecha);return `<div><span class="dd">${f.d}<small>${esc(f.m.split(' ')[0])}</small></span><span class="t"><b>${esc(x.nombre)}</b><span>${x._k}${x.lugar?' · '+esc(x.lugar):''}</span></span></div>`}).join('')}</div>`;
   h+=`<div class="sec">Accesos</div><div class="tiles">${TABS.filter(t=>!['inicio','vestuario','prepfisica'].includes(t[0])).map(([k,l])=>`<button data-tab="${k}">${svg(k)}${l}</button>`).join('')}</div><div class="sec">Copia de seguridad</div><p class="note" style="margin:0 0 8px">Baja un archivo con todos los datos, para pasarlos a la app nueva.</p><button class="btn" data-act="backup" style="width:100%">Descargar copia para la app nueva</button>`;
   return h}
 const photo=a=>`<span class="ph56" style="background:${edadCol(a.edad)}" aria-hidden="true">${a.foto&&/^(https:|\/_blob\/|data:image\/(jpeg|png|webp);base64,)/.test(a.foto)?`<img src="${esc(a.foto)}" alt="">`:esc(ini(a.nombre))}</span>`;
@@ -924,6 +926,7 @@ document.addEventListener('click',ev=>{
   if(d.mat)return dlgMaterial(alu(d.mat));
   if(d.jor)return dlgJornada(alu(d.jor));
 if(d.enl)return dlgEnlace(alu(d.enl));
+if(d.insc){const x=S.pruebas.find(y=>y.id==d.insc);if(x)W(db.doc('pruebas/'+x.id).set({...clean(x),inscEnviada:true}));return}
 if(d.act=='backup')return backupJSON();
   if(d.obj)return dlgObjetivos(alu(d.obj));
   if(d.edit)return dlgAlumno(alu(d.edit));
