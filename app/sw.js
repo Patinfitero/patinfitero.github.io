@@ -1,5 +1,5 @@
-// Patín Fitero · service worker (versión 4ed6a7f7)
-const C='pf-app-4ed6a7f7';
+// Patín Fitero · service worker (versión 55bd0361)
+const C='pf-app-55bd0361';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','fb/firebase-app-compat.js','fb/firebase-auth-compat.js','fb/firebase-firestore-compat.js','logo.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('pf-app-')&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
