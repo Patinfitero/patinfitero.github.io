@@ -337,6 +337,8 @@ body{background:#f5f5f5}
 .tecl button{border-left-color:#fff}
 .remind{display:grid;gap:4px;background:#fff;border:2px solid #111;box-shadow:4px 4px 0 #111;padding:12px 14px;margin-bottom:12px}.remind .k{justify-self:start;background:#111;color:#fff;font:400 16px/1.15 var(--disp);letter-spacing:.03em;text-transform:uppercase;padding:3px 9px}.remind b{font:400 24px/1.05 var(--disp);text-transform:uppercase}.remind span{font-size:14px;color:var(--mute)}.remind .btn{justify-self:start;margin-top:6px}
 .sec:first-child{margin-top:0}
+.acard .acts2 button.progb{grid-column:1/-1;font-weight:700}
+.acard .meta .pill{font-size:12.5px}
 .demobadge{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#111;color:#fff;font:900 14px Roboto,sans-serif}
 #demoreset{margin-left:auto;width:auto;padding:0 10px;font:500 13px Roboto,sans-serif}#demoreset+.fsb{margin-left:0}
 </style>
@@ -353,6 +355,8 @@ body{background:#f5f5f5}
 {
 const CATS=['Iniciación','Basic','Intermediate','Nacional'];const COMP=c=>['Basic','Intermediate','Nacional'].includes(c);
 const TEMPORADA=2027;const edadDe=y=>{const a=TEMPORADA-y;return a<=7?'Prebenjamín':a<=9?'Benjamín':a<=11?'Alevín':a<=13?'Infantil':a<=15?'Cadete':a<=16?'Juvenil':a<=18?'Junior':'Senior'};
+const catEn=(y,t)=>{const a=t-y;return a<=7?'Prebenjamín':a<=9?'Benjamín':a<=11?'Alevín':a<=13?'Infantil':a<=15?'Cadete':a<=16?'Juvenil':a<=18?'Junior':'Senior'};
+const progCat=a=>a.edad=='Prebenjamín'&&COMP(a.categoria)?'Benjamín':a.edad;
 const EDADES=['Prebenjamín','Benjamín','Alevín','Infantil','Cadete','Juvenil','Junior','Senior'];
 const TRI=[['T1','1º trim.','sep–dic'],['T2','2º trim.','ene–mar'],['T3','3º trim.','abr–jun']];
 const NMES={T1:3.5,T2:3,T3:3};const tar=a=>+a.tarifa||39;const cuotaT=(a,k)=>tar(a)*NMES[k];
@@ -422,7 +426,7 @@ function vInicio(){
   h+=`<div class="sec">Accesos</div><div class="tiles">${TABS.filter(t=>!['inicio','vestuario','prepfisica'].includes(t[0])).map(([k,l])=>`<button data-tab="${k}">${svg(k)}${l}</button>`).join('')}</div>`;
   return h}
 const photo=a=>`<span class="ph56" style="background:${edadCol(a.edad)}" aria-hidden="true">${a.foto&&/^(https:|\/_blob\/|data:image\/)/.test(a.foto)?`<img src="${esc(a.foto)}" alt="">`:esc(ini(a.nombre))}</span>`;
-const aCard=a=>`<div class="acard"><div class="hd">${photo(a)}<span class="nm"><b>${esc(a.nombre)}</b><span class="meta">${a.soloVestuario?'<span class="pill">Solo vestuario</span>':`${a.edad?`<span class="pill e" style="background:${edadCol(a.edad)}">${esc(a.edad)}${a.nacimiento?' '+esc(a.nacimiento):''}</span>`:'<span class="pill">Sin categoría</span>'}<span class="pill">${esc(a.categoria||'Sin nivel')}</span>${a.federacion?`<span class="pill">Fed. ${esc(a.federacion)}</span>`:''}${S.pruebas.filter(x=>x.fecha>=today&&(x.convocados||{})[a.id]).map(x=>`<span class="pill pr">Prueba ${esc(fmtD(x.fecha).d)} ${esc(fmtD(x.fecha).m.split(' ')[0])}</span>`).join('')}`}</span></span></div><div class="acts2">${a.soloVestuario?'':`<button data-prog="${esc(a.id)}">Programa</button>${COMP(a.categoria)?`<button data-plan="${esc(a.id)}">Planned</button>`:''}<button data-obj="${esc(a.id)}">Objetivos</button><button data-mat="${esc(a.id)}">Material</button><button data-jor="${esc(a.id)}">Asignar jornada</button>`}${a.codigoPadres?`<button data-enl="${esc(a.id)}">Enviar enlace</button>`:''}<button data-edit="${esc(a.id)}">Editar</button></div></div>`;
+const aCard=a=>`<div class="acard"><div class="hd">${photo(a)}<span class="nm"><b>${esc(a.nombre)}</b><span class="meta">${a.soloVestuario?'<span class="pill">Solo vestuario</span>':`${(()=>{const y=+a.nacimiento;if(!y)return `<span class="pill">Falta año de nacimiento</span>`;return [2026,2027].map(t=>`<span class="pill${t==2027?' e':''}">${t}: ${t-y} años · ${catEn(y,t)}</span>`).join('')})()}${a.federacion?`<span class="pill">Fed. ${esc(a.federacion)}</span>`:''}${S.pruebas.filter(x=>x.fecha>=today&&(x.convocados||{})[a.id]).map(x=>`<span class="pill pr">Prueba ${esc(fmtD(x.fecha).d)} ${esc(fmtD(x.fecha).m.split(' ')[0])}</span>`).join('')}`}</span></span></div><div class="acts2">${a.soloVestuario?'':`<button data-prog="${esc(a.id)}" class="progb">Programa 2027 · ${esc(progCat(a)||'Sin categoría')} ${esc(a.categoria||'Iniciación')}</button>${COMP(a.categoria)?`<button data-plan="${esc(a.id)}">Planned</button>`:''}<button data-obj="${esc(a.id)}">Objetivos</button><button data-mat="${esc(a.id)}">Material</button><button data-jor="${esc(a.id)}">Asignar jornada</button>`}${a.codigoPadres?`<button data-enl="${esc(a.id)}">Enviar enlace</button>`:''}<button data-edit="${esc(a.id)}">Editar</button></div></div>`;
 const edadSel=()=>{const R=real().filter(a=>filt=='Todos'||a.categoria==filt),n=e=>R.filter(a=>e=='-'?!a.edad:a.edad==e).length;return `<label class="edadf">Categoría<select id="edadf"><option value="">Todas las categorías (${R.length})</option>${EDADES.filter(e=>n(e)||e==edadF).map(e=>`<option value="${e}" ${edadF==e?'selected':''}>${e} (${n(e)})</option>`).join('')}${n('-')||edadF=='-'?`<option value="-" ${edadF=='-'?'selected':''}>Sin categoría (${n('-')})</option>`:''}</select></label>`};
 function vAlumnos(){
   const L=filtered();
