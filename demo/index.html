@@ -339,6 +339,16 @@ body{background:#f5f5f5}
 .sec:first-child{margin-top:0}
 .acard .acts2 button.progb{grid-column:1/-1;font-weight:700}
 .acard .meta .pill{font-size:12.5px}
+/* ANUAL (2026-12-12): year view of the calendar */
+.ynav{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 8px}.ynav b{font-family:Anton,Impact,sans-serif;font-size:26px;letter-spacing:.5px}
+.ymons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ymon{border:2px solid #000;background:#fff;padding:8px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ymh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.ymh b{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-weight:400;font-size:15px;letter-spacing:.4px}.ymh span{font-size:10px;background:#000;color:#fff;padding:1px 5px}
+.ygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.ygrid em,.ygrid i{font-style:normal;font-size:11px;line-height:18px}.ygrid em{font-weight:700;font-size:9px;color:#666}.ygrid .we{background:#f1f1f1}.ygrid em.we{background:none;color:#000}
+.ygrid i.oc{background:#000;color:#fff;font-weight:700}.ygrid i.op{outline:2px solid #000;outline-offset:-2px;font-weight:700;background:#fff}.ygrid i.td{text-decoration:underline}
+.yev{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px solid #ddd;font-size:11px;line-height:1.3}.yev li{margin:2px 0}.yev b{display:inline-block;min-width:30px}
+.ylg{display:inline-block;width:18px;line-height:18px;text-align:center;font-size:11px;font-weight:700}.ylg.oc{background:#000;color:#fff}.ylg.op{outline:2px solid #000;outline-offset:-2px}
 .demobadge{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#111;color:#fff;font:900 14px Roboto,sans-serif}
 #demoreset{margin-left:auto;width:auto;padding:0 10px;font:500 13px Roboto,sans-serif}#demoreset+.fsb{margin-left:0}
 </style>
@@ -686,14 +696,31 @@ function cardPrueba(p){const f=fmtD(p.fecha);if(p.dias)f.d=p.dias;const c=p.conv
   <button class="btn sm" data-pick="pruebas" data-id="${esc(p.id)}">Elegir patinadores</button><button class="btn sm" data-editev="pruebas" data-id="${esc(p.id)}">Editar</button></div></div>`}
 function cardCamp(e){const f=fmtD(e.fecha);if(e.dias)f.d=e.dias;const ids=(e.asistentes||[]).filter(alu).sort((x,y)=>byName(alu(x),alu(y)));return `<div class="card ev ${e.fecha&&e.fecha<today?'past':''}"><div class="d">${f.d}<small>${esc(f.m)}</small></div><div><span class="kind">Campeonato</span><h3>${esc(e.nombre)}</h3><div class="lv" style="margin-top:4px">${catTag(e.categoria)} ${esc(e.lugar||'')}${e.lugar?' · ':''}${ids.length} patinador${ids.length==1?'':'es'}${e.notas?' · '+esc(e.notas):''}</div></div>
   <div class="who">${ids.map(id=>`<span class="tag">${esc(alu(id).nombre)}</span>`).join('')}<button class="btn sm" data-pick="campeonatos" data-id="${esc(e.id)}">Quién va</button><button class="btn sm" data-editev="campeonatos" data-id="${esc(e.id)}">Editar</button></div></div>`}
-let calF='Todo';
+let calF='Todo',calY=TEMPORADA;
+/* vista anual: 12 meses, días ocupados en negro (campeonatos) o con borde (pruebas) */
+function evDays(x){const m=(x.fecha||'').match(/^(\d{4})-(\d\d)-(\d\d)$/);if(!m)return[];const d0=new Date(+m[1],m[2]-1,+m[3]);const r=String(x.dias||'').match(/(\d+)\s*[-–]\s*(\d+)/);let n=1;if(r){const a=+r[1],b=+r[2],dim=new Date(+m[1],+m[2],0).getDate();n=b>=a?b-a+1:b+dim-a+1}n=Math.min(Math.max(n,1),7);return Array.from({length:n},(_,i)=>{const d=new Date(d0);d.setDate(d.getDate()+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})}
+function vAnual(){
+  const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const ev=[...S.campeonatos.map(x=>({...x,_k:'c'})),...S.pruebas.map(x=>({...x,_k:'p'}))].filter(x=>(x.fecha||'').slice(0,4)==String(calY)).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+  const occ={};for(const x of ev)for(const d of evDays(x)){const o=occ[d]||(occ[d]={c:0,p:0});o[x._k]++}
+  const p2=n=>String(n).padStart(2,'0');let busy=0;
+  const mon=mi=>{const first=new Date(calY,mi,1),dim=new Date(calY,mi+1,0).getDate(),off=(first.getDay()+6)%7;let c='';for(let i=0;i<off;i++)c+='<i></i>';
+    for(let d=1;d<=dim;d++){const k=`${calY}-${p2(mi+1)}-${p2(d)}`,o=occ[k],wd=(off+d-1)%7;c+=`<i class="${wd>4?'we':''}${o?(o.c?' oc':' op'):''}${k==today?' td':''}">${d}</i>`}
+    const L=ev.filter(x=>+x.fecha.slice(5,7)==mi+1);
+    const wk=new Set();for(const k in occ)if(+k.slice(5,7)==mi+1){const dt=new Date(k+'T12:00');if(dt.getDay()%6==0){dt.setDate(dt.getDate()-(dt.getDay()==0?1:0));wk.add(dt.getDate())}}busy+=wk.size;
+    return `<div class="ymon"><div class="ymh"><b>${MES[mi]}</b>${wk.size?`<span>${wk.size} f. sem.</span>`:''}</div><div class="ygrid">${'LMXJVSD'.split('').map((l,i)=>`<em class="${i>4?'we':''}">${l}</em>`).join('')}${c}</div>${L.length?`<ul class="yev">${L.map(x=>`<li><b>${esc(x.dias||String(+x.fecha.slice(8)))}</b> ${esc(x.nombre)}</li>`).join('')}</ul>`:''}</div>`};
+  const ms=MES.map((_,i)=>mon(i)).join('');
+  return `<div class="ynav"><button class="btn sm" data-caly="-1" aria-label="Año anterior">‹</button><b>${calY}</b><button class="btn sm" data-caly="1" aria-label="Año siguiente">›</button></div>
+  <p class="note"><span class="ylg oc">6</span> campeonato · <span class="ylg op">6</span> prueba de acceso · ${busy} fines de semana ocupados en ${calY}.</p>
+  <div class="ymons">${ms}</div>`;
+}
 function vCal(){
-  const items=[...S.pruebas.map(x=>({...x,_k:'p'})),...S.campeonatos.map(x=>({...x,_k:'c'}))].filter(x=>calF=='Todo'||(calF=='Pruebas'?x._k=='p':x._k=='c'));
+  const items=[...S.pruebas.map(x=>({...x,_k:'p'})),...S.campeonatos.map(x=>({...x,_k:'c'}))].filter(x=>calF=='Todo'||calF=='Año'||(calF=='Pruebas'?x._k=='p':x._k=='c'));
   items.sort((a,b)=>{const pa=a.fecha&&a.fecha<today,pb=b.fecha&&b.fecha<today;return (pa-pb)||(pa?(b.fecha||'').localeCompare(a.fecha||''):(a.fecha||'').localeCompare(b.fecha||''))});
   return `<div class="bar"><h2>Calendario</h2><button class="btn" data-act="newPrueba">+ Prueba</button><button class="btn pri" data-act="newCamp">+ Campeonato</button></div>
-  <div class="chips">${['Todo','Campeonatos','Pruebas'].map(c=>`<button class="chip" data-calf="${c}" aria-pressed="${calF==c}">${c}</button>`).join('')}<button class="chip" data-act="importCamps">Importar fechas</button></div>
-  <p class="note">Próximas fechas primero; las pasadas, al final. En las pruebas, toca un nombre para cambiar su resultado: al marcar “Superada” sube de categoría.</p>
-  ${items.length?`<div class="list">${items.map(x=>x._k=='p'?cardPrueba(x):cardCamp(x)).join('')}</div>`:`<div class="card empty"><h3>Calendario vacío</h3><p>Añade una prueba o un campeonato con los botones de arriba.</p></div>`}`;
+  <div class="chips">${['Todo','Campeonatos','Pruebas','Año'].map(c=>`<button class="chip" data-calf="${c}" aria-pressed="${calF==c}">${c}</button>`).join('')}<button class="chip" data-act="importCamps">Importar fechas</button></div>
+  ${calF=='Año'?vAnual():`<p class="note">Próximas fechas primero; las pasadas, al final. En las pruebas, toca un nombre para cambiar su resultado: al marcar “Superada” sube de categoría.</p>
+  ${items.length?`<div class="list">${items.map(x=>x._k=='p'?cardPrueba(x):cardCamp(x)).join('')}</div>`:`<div class="card empty"><h3>Calendario vacío</h3><p>Añade una prueba o un campeonato con los botones de arriba.</p></div>`}`}`;
 }
 
 /* ---------- dialogs ---------- */
@@ -888,6 +915,7 @@ document.addEventListener('click',ev=>{
   if(d.tab){tab=d.tab;err='';tecSel=null;tecMsg='';$('#more').hidden=true;$('#shade').hidden=true;render();scrollTo(0,0);return}
   if(d.f){filt=d.f;render();return}
   if(d.calf){calF=d.calf;render();return}
+  if(d.caly){calY+=+d.caly;render();return}
   if(d.act=='newAlu')return dlgAlumno();
   if(d.act=='import')return dlgImport();
   if(d.act=='newPago')return dlgPago(d.tipo);
